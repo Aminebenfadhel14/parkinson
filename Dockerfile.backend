@@ -1,0 +1,39 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+ENV PYTHONUNBUFFERED=1 \
+    TMPDIR=/var/tmp \
+    PIP_DEFAULT_TIMEOUT=120 \
+    PIP_NO_CACHE_DIR=1
+
+# Install curl for container health checks
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install PyTorch CPU with high timeout and disk-backed tmpdir
+RUN pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+# Install application dependencies
+RUN pip install \
+    streamlit>=1.30.0 \
+    plotly>=5.18.0 \
+    pandas>=2.0.0 \
+    numpy>=1.24.0 \
+    scikit-learn>=1.3.0 \
+    xgboost>=2.0.0 \
+    pyarrow>=14.0.0
+
+# Copy application data, models, and code
+COPY models/ ./models/
+COPY data/processed/ ./data/processed/
+COPY src/ ./src/
+COPY report/ ./report/
+COPY app.py ./
+
+EXPOSE 8501
+
+HEALTHCHECK CMD curl --fail http://localhost:8501/_stcore/health || exit 1
+
+CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0", "--server.headless=true"]

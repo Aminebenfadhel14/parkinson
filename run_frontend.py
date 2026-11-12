@@ -16,7 +16,7 @@ import mimetypes
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
 FRONTEND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frontend")
-PORT = 8080
+PORT = int(os.environ.get("PORT", 8085))
 
 mimetypes.init()
 mimetypes.add_type("video/mp4", ".mp4")
@@ -302,12 +302,26 @@ class RangeHTTPRequestHandler(BaseHTTPRequestHandler):
 
 
 def run():
+    global PORT
     local_ip = get_local_ip()
-    server_address = ("0.0.0.0", PORT)
-    httpd = HTTPServer(server_address, RangeHTTPRequestHandler)
+    ports_to_try = [PORT, 8085, 8081, 8088, 8090]
+    httpd = None
+    for p in ports_to_try:
+        try:
+            server_address = ("0.0.0.0", p)
+            httpd = HTTPServer(server_address, RangeHTTPRequestHandler)
+            PORT = p
+            break
+        except Exception:
+            continue
+    if not httpd:
+        print("Error: Could not bind to any port.")
+        return
+
     print(f"\n========================================================")
     print(f"  [*] MEDIX CLINICAL WORKSPACE & TELEHEALTH SERVER")
     print(f"  Localhost: http://localhost:{PORT}")
+    print(f"  Dashboard: http://localhost:{PORT}/dashboard.html")
     print(f"  Network IP (for mobile patient camera): http://{local_ip}:{PORT}")
     print(f"  Directory: {FRONTEND_DIR}")
     print(f"========================================================\n")

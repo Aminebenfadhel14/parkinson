@@ -1,0 +1,12 @@
+FROM python:3.11-alpine
+
+WORKDIR /app
+
+# Copy server script and frontend assets
+COPY run_frontend.py ./
+COPY frontend/ ./frontend/
+
+ENV PORT=8085
+EXPOSE 8085
+
+CMD ["python", "run_frontend.py"]

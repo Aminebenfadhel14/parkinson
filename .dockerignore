@@ -1,0 +1,15 @@
+.git
+.github
+.gitignore
+.gemini
+data/raw/
+ref/
+notebooks/
+__pycache__/
+*.pdf
+*.jfif
+*.log
+*.txt
+mPower_Access_Validation_Letter_TEKUP.pdf
+model_matrix.html
+Parkinsons_Models_Matrix_Plain_English.*

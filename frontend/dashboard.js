@@ -10,6 +10,30 @@ let trajectoryChart = null;
 let hoehnYahrChart = null;
 let subtypeProgressionChart = null;
 let aiProgressionChart = null;
+let dossierTrendChart = null;
+let dossierMotorChart = null;
+let dossierTrendMeasure = 'score';
+
+function applyDashboardChartTheme() {
+  if (typeof Chart === 'undefined') return;
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const label = dark ? '#cbd5e1' : '#64748b';
+  const grid = dark ? 'rgba(148,163,184,.18)' : '#e2e8f0';
+  Chart.defaults.color = label;
+  Chart.defaults.borderColor = grid;
+  [trajectoryChart, hoehnYahrChart, subtypeProgressionChart, aiProgressionChart, dossierTrendChart, dossierMotorChart]
+    .filter(Boolean).forEach(chart => {
+      if (chart.options.plugins?.legend?.labels) chart.options.plugins.legend.labels.color = label;
+      Object.values(chart.options.scales || {}).forEach(axis => {
+        if (axis.ticks) axis.ticks.color = label;
+        if (axis.grid && axis.grid.display !== false) axis.grid.color = grid;
+        if (axis.title) axis.title.color = label;
+      });
+      chart.update('none');
+    });
+}
+applyDashboardChartTheme();
+document.addEventListener('DOMContentLoaded', () => setTimeout(applyDashboardChartTheme, 100));
 
 // Active Cohort Subject Tracker
 let activePpmiPatno = '3203';
@@ -83,7 +107,13 @@ function switchTab(tabName) {
     setTimeout(initPatientsCharts, 60);
   } else if (tabName === 'ai-prediction') {
     setTimeout(() => initAiProgressionChart('standard'), 60);
+  } else if (tabName === 'patient-dossier') {
+    if (typeof renderPatientDossier === 'function') {
+      renderPatientDossier(activePpmiPatno || '3203');
+      requestAnimationFrame(renderDossierCharts);
+    }
   }
+  setTimeout(applyDashboardChartTheme, 100);
 }
 
 // -------------------------------------------------------------
@@ -92,7 +122,8 @@ function switchTab(tabName) {
 const PPMI_PATIENT_DB = {
   '3203': {
     id: 'PPMI-3203',
-    name: 'PPMI Subject #3203',
+    name: 'Arthur Pendelton',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
     age: '56.7',
     gender: 'Male',
     phone: '+1 (555) 382-9104',
@@ -100,32 +131,64 @@ const PPMI_PATIENT_DB = {
     address: '742 Evergreen Terrace, Springfield, OR',
     onsetAge: '54.2',
     initialSign: 'Rest Tremor',
-    moca: '29',
-    ess: '7',
-    upsit: '18',
-    saa: 'Positive',
-    nfl: '14.2',
-    genetics: 'None',
+    subtype: 'Tremor Dominant',
+    stage: '1',
+    totalUpdrs: 19.0,
     speech: 1,
     face: 2,
     tremor: 4,
     rigidity: 4,
     fingerTaps: 5,
     posture: 3,
-    stage: '1',
-    totalUpdrs: 19.0,
-    subtype: 'Tremor Dominant',
+    axialGait: 2,
+    ledd: '450 mg/day',
+    schwabEngland: '90%',
+    moca: '29',
+    upsit: '18',
+    ess: '7',
+    rbd: '4',
+    gds: '2',
+    scopaAut: '11',
+    saa: 'Positive',
+    nfl: '14.2',
+    csfAbeta: '842.5',
+    csfTtau: '185.2',
+    csfPtau: '18.4',
+    csfRatio: '0.22',
+    genetics: 'Negative (Idiopathic PD)',
+    sbr: {
+      lPutamen: '0.72',
+      rPutamen: '0.75',
+      lCaudate: '0.94',
+      rCaudate: '0.77',
+      total: '0.82',
+      asym: '0.03',
+      interpretation: 'Severe Asymmetric Putaminal Deficit'
+    },
+    mri: {
+      etiv: '1,540 cm³',
+      brainSeg: '1,120 cm³',
+      brainstem: '22.4 cm³',
+      putamen: '8.4 cm³',
+      caudate: '6.8 cm³',
+      ventricles: '34.2 cm³'
+    },
+    followup: [
+      { visit: 'Baseline (Month 0)', score: 19.0, delta: '0.0', stage: 'Stage I', ledd: '450 mg', mcid: 'No', status: 'Enrolled Primary' },
+      { visit: 'Month 12 Follow-Up', score: 22.0, delta: '+3.0', stage: 'Stage I', ledd: '550 mg', mcid: 'No (Δ < 3.5)', status: 'Verified Hospital Visit' },
+      { visit: 'Month 24 Follow-Up', score: 24.5, delta: '+5.5', stage: 'Stage II', ledd: '650 mg', mcid: 'Yes (Rapid MCID ≥ 3.5)', status: 'Progressor Endpoint' }
+    ],
     trajectory: {
-      standard: [19.0, 18.0, 20.0, 22.0, 24.0],
-      natural: [19.0, 23.0, 32.0, 36.0, 40.0],
+      standard: [19.0, 18.0, 20.0, 22.0, 24.5],
+      natural: [19.0, 23.0, 32.0, 36.0, 41.0],
       levodopa: [19.0, 17.5, 18.0, 20.0, 21.5],
       trial: [19.0, 18.0, 17.0, 17.5, 18.0]
-    },
-    sbr: { lPutamen: '0.72', rPutamen: '0.75', lCaudate: '0.94', rCaudate: '0.77', total: '0.82', interpretation: 'Severe Asymmetric Deficit' }
+    }
   },
   '4057': {
     id: 'PPMI-4057',
-    name: 'PPMI Subject #4057',
+    name: 'Marcus Vance',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
     age: '61.1',
     gender: 'Male',
     phone: '+1 (555) 491-2083',
@@ -133,32 +196,64 @@ const PPMI_PATIENT_DB = {
     address: '1204 Oakridge Ave, Portland, OR',
     onsetAge: '58.4',
     initialSign: 'Rigidity',
-    moca: '29',
-    ess: '11',
-    upsit: '16',
-    saa: 'Positive',
-    nfl: '19.8',
-    genetics: 'None',
+    subtype: 'Rigid-Bradykinetic',
+    stage: '2',
+    totalUpdrs: 26.0,
     speech: 2,
     face: 3,
     tremor: 2,
     rigidity: 7,
     fingerTaps: 8,
     posture: 4,
-    stage: '2',
-    totalUpdrs: 26.0,
-    subtype: 'Rigid-Bradykinetic',
+    axialGait: 3,
+    ledd: '600 mg/day',
+    schwabEngland: '80%',
+    moca: '29',
+    upsit: '16',
+    ess: '11',
+    rbd: '6',
+    gds: '4',
+    scopaAut: '15',
+    saa: 'Positive',
+    nfl: '19.8',
+    csfAbeta: '720.0',
+    csfTtau: '210.5',
+    csfPtau: '22.1',
+    csfRatio: '0.29',
+    genetics: 'None Detected',
+    sbr: {
+      lPutamen: '0.54',
+      rPutamen: '0.62',
+      lCaudate: '0.88',
+      rCaudate: '0.74',
+      total: '0.75',
+      asym: '0.08',
+      interpretation: 'Bilateral Striatal Dopaminergic Loss'
+    },
+    mri: {
+      etiv: '1,490 cm³',
+      brainSeg: '1,080 cm³',
+      brainstem: '21.0 cm³',
+      putamen: '7.8 cm³',
+      caudate: '6.4 cm³',
+      ventricles: '38.5 cm³'
+    },
+    followup: [
+      { visit: 'Baseline (Month 0)', score: 26.0, delta: '0.0', stage: 'Stage II', ledd: '600 mg', mcid: 'No', status: 'Enrolled Registry' },
+      { visit: 'Month 12 Follow-Up', score: 31.0, delta: '+5.0', stage: 'Stage II', ledd: '750 mg', mcid: 'Yes (Rapid MCID ≥ 3.5)', status: 'Rapid Progression' },
+      { visit: 'Month 24 Follow-Up', score: 35.5, delta: '+9.5', stage: 'Stage III', ledd: '900 mg', mcid: 'Yes (Accelerated)', status: 'Titration Required' }
+    ],
     trajectory: {
-      standard: [26.0, 25.0, 28.0, 31.0, 34.0],
+      standard: [26.0, 25.0, 28.0, 31.0, 35.5],
       natural: [26.0, 33.0, 42.0, 50.0, 58.0],
       levodopa: [26.0, 23.0, 24.0, 27.0, 29.0],
       trial: [26.0, 24.0, 23.5, 24.0, 25.0]
-    },
-    sbr: { lPutamen: '0.54', rPutamen: '0.62', lCaudate: '0.88', rCaudate: '0.74', total: '0.75', interpretation: 'Bilateral Striatal Loss' }
+    }
   },
   '3054': {
     id: 'PPMI-3054',
-    name: 'PPMI Subject #3054',
+    name: 'Eleanor Rigby',
+    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80',
     age: '74.2',
     gender: 'Female',
     phone: '+1 (555) 873-1945',
@@ -166,32 +261,64 @@ const PPMI_PATIENT_DB = {
     address: '89 Willow Creek Rd, Eugene, OR',
     onsetAge: '72.0',
     initialSign: 'Rest Tremor',
-    moca: '28',
-    ess: '6',
-    upsit: '20',
-    saa: 'Positive',
-    nfl: '15.6',
-    genetics: 'None',
+    subtype: 'Early Tremor',
+    stage: '1',
+    totalUpdrs: 16.0,
     speech: 1,
     face: 1,
     tremor: 5,
     rigidity: 3,
     fingerTaps: 4,
     posture: 2,
-    stage: '1',
-    totalUpdrs: 16.0,
-    subtype: 'Early Tremor',
+    axialGait: 1,
+    ledd: '300 mg/day',
+    schwabEngland: '95%',
+    moca: '28',
+    upsit: '20',
+    ess: '6',
+    rbd: '3',
+    gds: '1',
+    scopaAut: '9',
+    saa: 'Positive',
+    nfl: '15.6',
+    csfAbeta: '890.0',
+    csfTtau: '172.0',
+    csfPtau: '16.5',
+    csfRatio: '0.19',
+    genetics: 'None Detected',
+    sbr: {
+      lPutamen: '0.81',
+      rPutamen: '0.84',
+      lCaudate: '1.05',
+      rCaudate: '0.98',
+      total: '0.92',
+      asym: '0.03',
+      interpretation: 'Early Putaminal Deficit (Preserved Caudate)'
+    },
+    mri: {
+      etiv: '1,420 cm³',
+      brainSeg: '1,010 cm³',
+      brainstem: '19.8 cm³',
+      putamen: '7.5 cm³',
+      caudate: '6.1 cm³',
+      ventricles: '31.0 cm³'
+    },
+    followup: [
+      { visit: 'Baseline (Month 0)', score: 16.0, delta: '0.0', stage: 'Stage I', ledd: '300 mg', mcid: 'No', status: 'Mild Early Enrolled' },
+      { visit: 'Month 12 Follow-Up', score: 18.5, delta: '+2.5', stage: 'Stage I', ledd: '350 mg', mcid: 'No (Slow Progressor)', status: 'Stable Motor Trajectory' },
+      { visit: 'Month 24 Follow-Up', score: 20.5, delta: '+4.5', stage: 'Stage I', ledd: '400 mg', mcid: 'Borderline', status: 'Good Dopa Response' }
+    ],
     trajectory: {
       standard: [16.0, 16.5, 18.0, 19.5, 21.0],
       natural: [16.0, 20.0, 26.0, 32.0, 38.0],
       levodopa: [16.0, 14.5, 15.0, 16.5, 18.0],
       trial: [16.0, 15.0, 14.5, 15.0, 15.5]
-    },
-    sbr: { lPutamen: '0.81', rPutamen: '0.84', lCaudate: '1.05', rCaudate: '0.98', total: '0.92', interpretation: 'Early Putaminal Deficit' }
+    }
   },
   '3001': {
     id: 'PPMI-3001',
-    name: 'PPMI Subject #3001',
+    name: 'Harold Finch',
+    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
     age: '65.1',
     gender: 'Male',
     phone: '+1 (555) 624-7719',
@@ -199,32 +326,64 @@ const PPMI_PATIENT_DB = {
     address: '4301 River Road, Salem, OR',
     onsetAge: '63.0',
     initialSign: 'Rigidity',
-    moca: '29',
-    ess: '8',
-    upsit: '15',
-    saa: 'Positive',
-    nfl: '16.4',
-    genetics: 'None',
+    subtype: 'Early Motor',
+    stage: '2',
+    totalUpdrs: 18.0,
     speech: 1,
     face: 2,
     tremor: 3,
     rigidity: 4,
     fingerTaps: 5,
     posture: 3,
-    stage: '2',
-    totalUpdrs: 18.0,
-    subtype: 'Early Motor',
+    axialGait: 2,
+    ledd: '400 mg/day',
+    schwabEngland: '90%',
+    moca: '29',
+    upsit: '15',
+    ess: '8',
+    rbd: '4',
+    gds: '3',
+    scopaAut: '12',
+    saa: 'Positive',
+    nfl: '16.4',
+    csfAbeta: '810.0',
+    csfTtau: '190.0',
+    csfPtau: '19.0',
+    csfRatio: '0.23',
+    genetics: 'None Detected',
+    sbr: {
+      lPutamen: '0.70',
+      rPutamen: '0.73',
+      lCaudate: '0.91',
+      rCaudate: '0.80',
+      total: '0.79',
+      asym: '0.03',
+      interpretation: 'Asymmetric Left Dominant Loss'
+    },
+    mri: {
+      etiv: '1,510 cm³',
+      brainSeg: '1,105 cm³',
+      brainstem: '21.5 cm³',
+      putamen: '8.1 cm³',
+      caudate: '6.7 cm³',
+      ventricles: '36.0 cm³'
+    },
+    followup: [
+      { visit: 'Baseline (Month 0)', score: 18.0, delta: '0.0', stage: 'Stage II', ledd: '400 mg', mcid: 'No', status: 'Moderate Motor Cohort' },
+      { visit: 'Month 12 Follow-Up', score: 21.0, delta: '+3.0', stage: 'Stage II', ledd: '500 mg', mcid: 'No', status: 'Consistent Progression' },
+      { visit: 'Month 24 Follow-Up', score: 24.0, delta: '+6.0', stage: 'Stage II', ledd: '600 mg', mcid: 'Yes (MCID ≥ 3.5)', status: 'Standard Evolution' }
+    ],
     trajectory: {
       standard: [18.0, 19.0, 20.5, 22.0, 24.5],
       natural: [18.0, 22.5, 29.0, 35.0, 42.0],
       levodopa: [18.0, 16.5, 17.0, 18.5, 20.0],
       trial: [18.0, 17.0, 16.5, 17.0, 17.5]
-    },
-    sbr: { lPutamen: '0.70', rPutamen: '0.73', lCaudate: '0.91', rCaudate: '0.80', total: '0.79', interpretation: 'Asymmetric Left Dominant Loss' }
+    }
   },
   '3002': {
     id: 'PPMI-3002',
-    name: 'PPMI Subject #3002',
+    name: 'Walter Bishop',
+    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80',
     age: '74.7',
     gender: 'Male',
     phone: '+1 (555) 912-8830',
@@ -232,32 +391,64 @@ const PPMI_PATIENT_DB = {
     address: '512 Cascade Summit Way, Bend, OR',
     onsetAge: '68.5',
     initialSign: 'Gait Impairment',
-    moca: '26',
-    ess: '14',
-    upsit: '11',
-    saa: 'Positive',
-    nfl: '28.3',
-    genetics: 'None',
+    subtype: 'PIGD Subtype',
+    stage: '3',
+    totalUpdrs: 38.0,
     speech: 3,
     face: 3,
     tremor: 4,
     rigidity: 8,
     fingerTaps: 10,
     posture: 7,
-    stage: '3',
-    totalUpdrs: 38.0,
-    subtype: 'PIGD Subtype',
+    axialGait: 5,
+    ledd: '850 mg/day',
+    schwabEngland: '70%',
+    moca: '26',
+    upsit: '11',
+    ess: '14',
+    rbd: '8',
+    gds: '6',
+    scopaAut: '21',
+    saa: 'Positive',
+    nfl: '28.3',
+    csfAbeta: '640.0',
+    csfTtau: '245.0',
+    csfPtau: '26.8',
+    csfRatio: '0.38',
+    genetics: 'None Detected',
+    sbr: {
+      lPutamen: '0.45',
+      rPutamen: '0.48',
+      lCaudate: '0.70',
+      rCaudate: '0.65',
+      total: '0.57',
+      asym: '0.03',
+      interpretation: 'Severe Bilateral Striatal Dopaminergic Loss'
+    },
+    mri: {
+      etiv: '1,560 cm³',
+      brainSeg: '1,040 cm³',
+      brainstem: '19.2 cm³',
+      putamen: '6.9 cm³',
+      caudate: '5.8 cm³',
+      ventricles: '48.2 cm³'
+    },
+    followup: [
+      { visit: 'Baseline (Month 0)', score: 38.0, delta: '0.0', stage: 'Stage III', ledd: '850 mg', mcid: 'No', status: 'Advanced PIGD' },
+      { visit: 'Month 12 Follow-Up', score: 44.5, delta: '+6.5', stage: 'Stage III', ledd: '1000 mg', mcid: 'Yes (High Progression)', status: 'Axial Freezing' },
+      { visit: 'Month 24 Follow-Up', score: 49.0, delta: '+11.0', stage: 'Stage IV', ledd: '1200 mg', mcid: 'Yes (Severe Decline)', status: 'DuoDopa Candidate' }
+    ],
     trajectory: {
-      standard: [38.0, 39.5, 42.0, 45.0, 48.0],
+      standard: [38.0, 39.5, 42.0, 45.0, 49.0],
       natural: [38.0, 44.0, 52.0, 60.0, 68.0],
       levodopa: [38.0, 34.0, 35.5, 38.0, 41.0],
       trial: [38.0, 36.0, 35.0, 36.0, 37.0]
-    },
-    sbr: { lPutamen: '0.45', rPutamen: '0.48', lCaudate: '0.70', rCaudate: '0.65', total: '0.57', interpretation: 'Severe Bilateral Striatal Loss' }
+    }
   },
   '4110': {
     id: 'PPMI-4110',
-    name: 'PPMI Subject #4110',
+    name: 'Clara Oswald',
+    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
     age: '54.0',
     gender: 'Female',
     phone: '+1 (555) 731-5028',
@@ -265,28 +456,59 @@ const PPMI_PATIENT_DB = {
     address: '618 Skyline Blvd, Beaverton, OR',
     onsetAge: '52.5',
     initialSign: 'Rest Tremor',
-    moca: '30',
-    ess: '5',
-    upsit: '24',
-    saa: 'Positive',
-    nfl: '11.8',
-    genetics: 'LRRK2 G2019S',
+    subtype: 'Monogenic Risk',
+    stage: '1',
+    totalUpdrs: 12.0,
     speech: 0,
     face: 1,
     tremor: 3,
     rigidity: 2,
     fingerTaps: 3,
     posture: 1,
-    stage: '1',
-    totalUpdrs: 12.0,
-    subtype: 'Monogenic Risk',
+    axialGait: 1,
+    ledd: '200 mg/day',
+    schwabEngland: '100%',
+    moca: '30',
+    upsit: '24',
+    ess: '5',
+    rbd: '2',
+    gds: '1',
+    scopaAut: '6',
+    saa: 'Positive',
+    nfl: '11.8',
+    csfAbeta: '950.0',
+    csfTtau: '150.0',
+    csfPtau: '14.0',
+    csfRatio: '0.16',
+    genetics: 'LRRK2 G2019S (Heterozygous)',
+    sbr: {
+      lPutamen: '0.88',
+      rPutamen: '0.92',
+      lCaudate: '1.20',
+      rCaudate: '1.15',
+      total: '1.04',
+      asym: '0.04',
+      interpretation: 'Mild Putaminal Deficit (Preserved Striatum)'
+    },
+    mri: {
+      etiv: '1,440 cm³',
+      brainSeg: '1,140 cm³',
+      brainstem: '22.8 cm³',
+      putamen: '8.6 cm³',
+      caudate: '7.1 cm³',
+      ventricles: '28.0 cm³'
+    },
+    followup: [
+      { visit: 'Baseline (Month 0)', score: 12.0, delta: '0.0', stage: 'Stage I', ledd: '200 mg', mcid: 'No', status: 'LRRK2 Genetic Cohort' },
+      { visit: 'Month 12 Follow-Up', score: 13.5, delta: '+1.5', stage: 'Stage I', ledd: '250 mg', mcid: 'No (Slow Progression)', status: 'Benign Motor Trajectory' },
+      { visit: 'Month 24 Follow-Up', score: 15.0, delta: '+3.0', stage: 'Stage I', ledd: '300 mg', mcid: 'No (Protected)', status: 'Excellent Stability' }
+    ],
     trajectory: {
       standard: [12.0, 12.5, 13.5, 14.5, 16.0],
       natural: [12.0, 15.0, 19.0, 23.0, 28.0],
       levodopa: [12.0, 11.0, 11.5, 12.5, 13.5],
       trial: [12.0, 11.5, 11.0, 11.5, 12.0]
-    },
-    sbr: { lPutamen: '0.88', rPutamen: '0.92', lCaudate: '1.20', rCaudate: '1.15', total: '1.04', interpretation: 'Mild Putaminal Deficit (LRRK2)' }
+    }
   }
 };
 
@@ -593,6 +815,16 @@ document.addEventListener('DOMContentLoaded', () => {
         row.style.display = text.includes(term) ? '' : 'none';
       });
     });
+
+    patientSearch.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const firstVisible = Array.from(patientTable.querySelectorAll('tbody tr')).find(r => r.style.display !== 'none');
+        if (firstVisible) {
+          const patId = (firstVisible.getAttribute('data-patient-id') || '3203').replace('PPMI-', '');
+          openPatientDossier(patId);
+        }
+      }
+    });
   }
 
   const patientStageBtns = document.querySelectorAll('#patientStageFilterGroup .pill-filter-btn');
@@ -622,8 +854,7 @@ document.addEventListener('DOMContentLoaded', () => {
       row.classList.add('active-row');
       const patId = row.getAttribute('data-patient-id') || '3203';
       const cleanId = patId.replace('PPMI-', '');
-      loadPPMIPatient(cleanId, false);
-      showToast('Active Subject Selected', `${PPMI_PATIENT_DB[cleanId]?.name || patId} activated across workstation.`, 'info');
+      openPatientDossier(cleanId);
     });
   });
 
@@ -2693,7 +2924,6 @@ window.runAiWithCurrentData = runAiWithCurrentData;
 window.loadPatientToPrediction = loadPatientToPrediction;
 window.runLiveModelInference = runLiveModelInference;
 window.exportAiReport = exportAiReport;
-window.toggleCallButton = toggleCallButton;
 window.startTelehealthCall = startTelehealthCall;
 window.toggleTelehealthMic = toggleTelehealthMic;
 window.toggleTelehealthCam = toggleTelehealthCam;
@@ -2748,3 +2978,359 @@ window.refreshSchedule = refreshSchedule;
 window.toggleDoctorBio = toggleDoctorBio;
 window.startDoctorChat = startDoctorChat;
 window.toggleEventReminder = toggleEventReminder;
+
+
+
+// -------------------------------------------------------------
+// COMPREHENSIVE PATIENT MEDICAL DOSSIER MANAGEMENT & EHR
+// -------------------------------------------------------------
+let isEditingRecord = false;
+
+function renderDossierCharts() {
+  if (typeof Chart === 'undefined') return;
+  const p = PPMI_PATIENT_DB[activePpmiPatno] || PPMI_PATIENT_DB['3203'];
+  const visits = p.followup || [];
+  const trendCanvas = document.getElementById('dossierTrendChart');
+  const motorCanvas = document.getElementById('dossierMotorChart');
+  if (!trendCanvas || !motorCanvas || !visits.length) return;
+
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const textColor = dark ? '#cbd5e1' : '#64748b';
+  const gridColor = dark ? 'rgba(148,163,184,.18)' : 'rgba(100,116,139,.12)';
+  const isScore = dossierTrendMeasure === 'score';
+  const labels = visits.map((v, i) => i === 0 ? 'Baseline' : (v.visit.match(/Month\s+(\d+)/i)?.[1] || String(i * 12)) + 'm');
+  const trendValues = visits.map(v => isScore ? Number(v.score) : parseFloat(String(v.ledd).replace(/,/g, '')));
+  const trendUnit = isScore ? 'UPDRS-III points' : 'mg/day';
+
+  if (dossierTrendChart) dossierTrendChart.destroy();
+  dossierTrendChart = new Chart(trendCanvas, {
+    type: 'line',
+    data: { labels, datasets: [{
+      label: trendUnit, data: trendValues, borderColor: '#6366f1',
+      backgroundColor: dark ? 'rgba(129,140,248,.16)' : 'rgba(99,102,241,.1)',
+      pointBackgroundColor: '#6366f1', pointBorderColor: dark ? '#171d30' : '#fff',
+      pointBorderWidth: 3, pointRadius: 6, pointHoverRadius: 9,
+      borderWidth: 3, fill: true, tension: .32
+    }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { intersect: false, mode: 'nearest' },
+      onClick: (_, elements) => {
+        if (!elements.length) return;
+        const row = document.querySelector(`#dossierTrajectoryTableBody tr[data-visit-index="${elements[0].index}"]`);
+        document.querySelectorAll('#dossierTrajectoryTableBody tr').forEach(r => r.classList.remove('dossier-visit-selected'));
+        if (row) { row.classList.add('dossier-visit-selected'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: context => `${context.parsed.y.toFixed(isScore ? 1 : 0)} ${trendUnit}` } } },
+      scales: {
+        x: { ticks: { color: textColor }, grid: { display: false }, border: { display: false } },
+        y: { beginAtZero: false, ticks: { color: textColor }, grid: { color: gridColor }, border: { display: false } }
+      }
+    }
+  });
+
+  const motor = [
+    ['Tremor', p.tremor, 16], ['Rigidity', p.rigidity, 20],
+    ['Finger taps', p.fingerTaps, 16], ['Gait / posture', p.posture, 16],
+    ['Speech', p.speech, 4], ['Facial expression', p.face, 4]
+  ];
+  if (dossierMotorChart) dossierMotorChart.destroy();
+  dossierMotorChart = new Chart(motorCanvas, {
+    type: 'bar',
+    data: { labels: motor.map(m => m[0]), datasets: [{
+      data: motor.map(m => Math.round((Number(m[1]) || 0) / m[2] * 100)),
+      backgroundColor: ['#6366f1', '#818cf8', '#a78bfa', '#14b8a6', '#38bdf8', '#f59e0b'],
+      borderRadius: 6, barThickness: 17
+    }] },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: {
+        label: context => `${motor[context.dataIndex][1]} / ${motor[context.dataIndex][2]} points (${context.parsed.x}%)`
+      } } },
+      scales: {
+        x: { min: 0, max: 100, ticks: { color: textColor, callback: value => `${value}%` }, grid: { color: gridColor }, border: { display: false } },
+        y: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false }, border: { display: false } }
+      }
+    }
+  });
+}
+
+document.querySelectorAll('[data-dossier-measure]').forEach(button => button.addEventListener('click', () => {
+  dossierTrendMeasure = button.dataset.dossierMeasure;
+  document.querySelectorAll('[data-dossier-measure]').forEach(b => {
+    const active = b === button;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', String(active));
+  });
+  renderDossierCharts();
+}));
+document.addEventListener('medix-theme-change', () => {
+  if (document.getElementById('panel-patient-dossier')?.classList.contains('active')) renderDossierCharts();
+  applyDashboardChartTheme();
+});
+
+function openPatientDossier(patno) {
+  if (!patno) patno = '3203';
+  const cleanId = String(patno).replace('PPMI-', '').trim();
+  activePpmiPatno = cleanId;
+
+  // Sync active row styling across cohort table
+  const rows = document.querySelectorAll('#patientsDataTable tbody tr');
+  rows.forEach(r => {
+    const rId = (r.getAttribute('data-patient-id') || '').replace('PPMI-', '');
+    if (rId === cleanId) {
+      r.classList.add('active-row');
+    } else {
+      r.classList.remove('active-row');
+    }
+  });
+
+  // Render Dossier UI
+  renderPatientDossier(cleanId);
+
+  // Synchronize other workstation tabs in background
+  loadPPMIPatient(cleanId, false);
+
+  // Transition to patient-dossier tab
+  switchTab('patient-dossier');
+
+  const p = PPMI_PATIENT_DB[cleanId] || PPMI_PATIENT_DB['3203'];
+  showToast('Patient Dossier Activated', `Full medical dossier loaded for ${p.name} (${p.id})`, 'info');
+}
+
+function renderPatientDossier(patno) {
+  const cleanId = String(patno).replace('PPMI-', '').trim();
+  const p = PPMI_PATIENT_DB[cleanId] || PPMI_PATIENT_DB['3203'];
+
+  // Master Banner
+  const avatarEl = document.getElementById('dossierAvatar');
+  if (avatarEl && p.avatar) avatarEl.src = p.avatar;
+
+  const setT = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = (val !== undefined && val !== null) ? val : '—';
+  };
+
+  setT('dossierPatientName', p.name);
+  setT('dossierPatientId', p.id);
+  setT('dossierPatientAge', `${p.age} yrs`);
+  setT('dossierPatientGender', p.gender);
+  setT('dossierOnset', `${p.onsetAge} yrs (${p.initialSign})`);
+  setT('dossierSubtype', p.subtype);
+  setT('dossierPatientEmail', p.email || 'patient@ppmi-cohort.org');
+  setT('dossierPatientPhone', p.phone || '+1 (555) 382-9104');
+  setT('dossierPatientAddress', p.address || '742 Evergreen Terrace, Springfield, OR');
+
+  const stageBadge = document.getElementById('dossierStageBadge');
+  if (stageBadge) {
+    stageBadge.textContent = `Stage ${p.stage}`;
+    stageBadge.className = `status-pill ${p.stage === '1' ? 'success' : (p.stage === '2' ? 'in-progress' : 'warning')}`;
+  }
+
+  // Scores
+  setT('dossierUpdrsScore', Number(p.totalUpdrs).toFixed(1));
+  setT('dossierUpdrsMotorTotal', Number(p.totalUpdrs).toFixed(1));
+
+  const m12Score = (p.followup && p.followup[1]) ? p.followup[1].score : (p.totalUpdrs + 3.0);
+  setT('dossier12mProj', Number(m12Score).toFixed(1));
+
+  const riskBadge = document.getElementById('dossierRiskBadge');
+  if (riskBadge) {
+    const isRapid = (p.followup && p.followup[1] && p.followup[1].mcid.includes('Yes'));
+    if (isRapid) {
+      riskBadge.textContent = 'Rapid MCID Alert (Δ ≥ 3.5)';
+      riskBadge.className = 'status-pill danger';
+    } else {
+      riskBadge.textContent = 'Low Progression Risk (Δ < 3.5)';
+      riskBadge.className = 'status-pill success';
+    }
+  }
+
+  // Pillar 1: Motor Ratings
+  setT('dossierTremor', `${p.tremor} / 16`);
+  setT('dossierRigidity', `${p.rigidity} / 20`);
+  setT('dossierTaps', `${p.fingerTaps} / 16`);
+  setT('dossierPosture', `${p.posture} / 16`);
+  setT('dossierSpeech', `${p.speech} / 4 (${p.speech <= 1 ? 'Mild' : 'Moderate'})`);
+  setT('dossierFace', `${p.face} / 4 (${p.face <= 1 ? 'Minimal' : 'Hypomimia'})`);
+  setT('dossierLedd', p.ledd || '450 mg/day');
+  setT('dossierSchwab', p.schwabEngland || '90% (Independent)');
+
+  // Pillar 2: Cognitive & Non-Motor
+  setT('dossierMoca', p.moca);
+  setT('dossierUpsit', p.upsit);
+  setT('dossierEss', p.ess);
+  setT('dossierRbd', p.rbd || '4');
+  setT('dossierGds', p.gds || '2');
+  setT('dossierScopa', p.scopaAut || '11');
+  setT('dossierGenetics', p.genetics || 'Negative');
+
+  const cogStatus = document.getElementById('dossierCognitiveStatus');
+  if (cogStatus) {
+    const m = Number(p.moca);
+    cogStatus.textContent = m >= 26 ? 'Intact Cognition' : 'Mild Cognitive Impairment';
+    cogStatus.className = `status-pill ${m >= 26 ? 'success' : 'warning'}`;
+  }
+
+  // Pillar 3: Biofluids
+  const saaPill = document.getElementById('dossierSaa');
+  if (saaPill) {
+    saaPill.textContent = p.saa === 'Positive' ? 'Positive (Lewy Pathology)' : 'Negative';
+    saaPill.className = `status-pill ${p.saa === 'Positive' ? 'success' : 'warning'}`;
+  }
+  setT('dossierNfl', p.nfl);
+  setT('dossierAbeta', p.csfAbeta || '842.5');
+  setT('dossierTtau', p.csfTtau || '185.2');
+  setT('dossierPtau', p.csfPtau || '18.4');
+  setT('dossierCsfRatio', `${p.csfRatio || '0.22'} (Low AD Risk)`);
+
+  // Pillar 4: Neuroimaging DaTSCAN & MRI
+  if (p.sbr) {
+    setT('dossierPutamenSbr', `${p.sbr.lPutamen} / ${p.sbr.rPutamen}`);
+    setT('dossierCaudateSbr', `${p.sbr.lCaudate} / ${p.sbr.rCaudate}`);
+    setT('dossierTotalSbr', `${p.sbr.total} (${p.sbr.interpretation})`);
+    setT('dossierSbrInterp', p.sbr.interpretation);
+    const sbrPill = document.getElementById('dossierSbrPill');
+    if (sbrPill) sbrPill.textContent = `SBR: ${p.sbr.total}`;
+  }
+  if (p.mri) {
+    setT('dossierMriEtiv', p.mri.etiv);
+    setT('dossierMriBrainSeg', p.mri.brainSeg);
+    setT('dossierMriVentricles', `${p.mri.brainstem} / ${p.mri.ventricles}`);
+  }
+
+  // Longitudinal Visits Table
+  const tbody = document.getElementById('dossierTrajectoryTableBody');
+  if (tbody && p.followup) {
+    tbody.innerHTML = p.followup.map(item => `
+      <tr data-visit-index="${p.followup.indexOf(item)}">
+        <td><strong>${item.visit}</strong></td>
+        <td><strong style="color: #6366f1; font-size: 0.95rem;">${item.score.toFixed(1)}</strong> / 132</td>
+        <td><span class="status-pill ${item.delta.startsWith('+') && parseFloat(item.delta) >= 3.5 ? 'danger' : (item.delta === '0.0' ? 'secondary' : 'warning')}">${item.delta}</span></td>
+        <td><span class="status-pill success">${item.stage}</span></td>
+        <td>${item.ledd}</td>
+        <td><span class="status-pill ${item.mcid.includes('Yes') ? 'danger' : 'success'}">${item.mcid}</span></td>
+        <td><span style="font-size: 0.75rem; color: #64748b;">${item.status}</span></td>
+      </tr>
+    `).join('');
+  }
+}
+
+function editCurrentPatientRecord() {
+  isEditingRecord = true;
+  const p = PPMI_PATIENT_DB[activePpmiPatno] || PPMI_PATIENT_DB['3203'];
+
+  // 1. Populate Clinical Entry form
+  loadPPMIPatient(activePpmiPatno, false);
+
+  // 2. Show Active Edit Banner
+  const banner = document.getElementById('clinicalEditModeBanner');
+  const label = document.getElementById('editingPatientLabel');
+  if (banner) banner.style.display = 'flex';
+  if (label) label.textContent = `${p.name} (${p.id})`;
+
+  // 3. Switch to Clinical Test Entry Tab
+  switchTab('clinical-entry');
+
+  // Smooth scroll to form
+  const form = document.getElementById('clinicalDataEntryForm');
+  if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  showToast('Clinical Edit Mode', `Modifying records for ${p.name}. Update values and click Save.`, 'info');
+}
+
+function cancelEditRecord() {
+  isEditingRecord = false;
+  const banner = document.getElementById('clinicalEditModeBanner');
+  if (banner) banner.style.display = 'none';
+  switchTab('patient-dossier');
+  showToast('Edit Cancelled', 'Returned to Patient Medical Dossier.', 'info');
+}
+
+function saveAndReturnToDossier(e) {
+  if (e && e.preventDefault) e.preventDefault();
+
+  // Read form inputs
+  const p = PPMI_PATIENT_DB[activePpmiPatno] || PPMI_PATIENT_DB['3203'];
+
+  const nameVal = document.getElementById('entryFullName')?.value;
+  const ageVal = document.getElementById('entryAge')?.value;
+  const genVal = document.getElementById('entryGender')?.value;
+  const onsetVal = document.getElementById('entryOnsetAge')?.value;
+  const signVal = document.getElementById('entryInitialSign')?.value;
+  const mocaVal = document.getElementById('entryMoca')?.value;
+  const essVal = document.getElementById('entryEss')?.value;
+  const upsitVal = document.getElementById('entryUpsit')?.value;
+  const saaVal = document.getElementById('entrySaa')?.value;
+  const nflVal = document.getElementById('entryNfl')?.value;
+  const geneVal = document.getElementById('entryGenetics')?.value;
+  const phoneVal = document.getElementById('entryPhone')?.value;
+  const emailVal = document.getElementById('entryEmail')?.value;
+  const addrVal = document.getElementById('entryAddress')?.value;
+
+  const scoreEl = document.getElementById('calcScoreBig');
+  const totalScore = scoreEl ? parseFloat(scoreEl.textContent) || p.totalUpdrs : p.totalUpdrs;
+
+  // Update object
+  if (nameVal) p.name = nameVal;
+  if (ageVal) p.age = ageVal;
+  if (genVal) p.gender = genVal;
+  if (onsetVal) p.onsetAge = onsetVal;
+  if (signVal) p.initialSign = signVal;
+  if (mocaVal) p.moca = mocaVal;
+  if (essVal) p.ess = essVal;
+  if (upsitVal) p.upsit = upsitVal;
+  if (saaVal) p.saa = saaVal;
+  if (nflVal) p.nfl = nflVal;
+  if (geneVal) p.genetics = geneVal;
+  if (phoneVal) p.phone = phoneVal;
+  if (emailVal) p.email = emailVal;
+  if (addrVal) p.address = addrVal;
+  p.totalUpdrs = totalScore;
+
+  // Update sliders
+  p.speech = parseInt(document.getElementById('speechItem')?.value || p.speech);
+  p.face = parseInt(document.getElementById('facialItem')?.value || p.face);
+  p.tremor = parseInt(document.getElementById('tremorItem')?.value || p.tremor);
+  p.rigidity = parseInt(document.getElementById('rigidityItem')?.value || p.rigidity);
+  p.fingerTaps = parseInt(document.getElementById('tapsItem')?.value || p.fingerTaps);
+  p.posture = parseInt(document.getElementById('postureItem')?.value || p.posture);
+
+  // Hide banner
+  isEditingRecord = false;
+  const banner = document.getElementById('clinicalEditModeBanner');
+  if (banner) banner.style.display = 'none';
+
+  // Update Dossier & switch back
+  renderPatientDossier(activePpmiPatno);
+  switchTab('patient-dossier');
+
+  showToast('Record Updated & Synchronized', `Clinical test modifications saved for ${p.name} (${p.id})!`, 'success');
+}
+
+function runAiForCurrentPatient() {
+  switchTab('ai-prediction');
+  const p = PPMI_PATIENT_DB[activePpmiPatno] || PPMI_PATIENT_DB['3203'];
+  showToast('AI Model Loaded', `Trajectory and multimodal gating computed for ${p.name}`, 'info');
+}
+
+function viewMriForCurrentPatient() {
+  switchTab('mri-viewer');
+  const p = PPMI_PATIENT_DB[activePpmiPatno] || PPMI_PATIENT_DB['3203'];
+  showToast('Neuroimaging Loaded', `123I-FP-CIT SPECT & 3T T1 MRI core scans loaded for ${p.name}`, 'info');
+}
+
+function telehealthForCurrentPatient() {
+  switchTab('telehealth');
+  const p = PPMI_PATIENT_DB[activePpmiPatno] || PPMI_PATIENT_DB['3203'];
+  showToast('Tele-Neurology Ready', `Secure consultation room initialized for ${p.name}`, 'info');
+}
+
+window.openPatientDossier = openPatientDossier;
+window.renderPatientDossier = renderPatientDossier;
+window.editCurrentPatientRecord = editCurrentPatientRecord;
+window.cancelEditRecord = cancelEditRecord;
+window.saveAndReturnToDossier = saveAndReturnToDossier;
+window.runAiForCurrentPatient = runAiForCurrentPatient;
+window.viewMriForCurrentPatient = viewMriForCurrentPatient;
+window.telehealthForCurrentPatient = telehealthForCurrentPatient;

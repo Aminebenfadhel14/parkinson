@@ -186,6 +186,34 @@ def predict_patient(patno, artifacts):
 
 
 def main():
+    # Keep the Streamlit workspace in the same two appearance modes as the frontend.
+    theme = st.query_params.get("theme", "light")
+    dark = theme == "dark"
+    bg = "#0b1020" if dark else "#ffffff"
+    surface = "#151d2f" if dark else "#ffffff"
+    text = "#f1f5f9" if dark else "#0f172a"
+    border = "#334155" if dark else "#e2e8f0"
+    control_bg = "#101827" if dark else "#f8fafc"
+    st.markdown(f"""
+    <style>
+      .stApp, [data-testid="stAppViewContainer"] {{ background: {bg}; color: {text}; }}
+      [data-testid="stSidebar"] {{ background: {surface}; border-right: 1px solid {border}; }}
+      [data-testid="stMetric"], [data-testid="stExpander"] {{ background: {surface}; border: 1px solid {border}; border-radius: 12px; padding: 12px; }}
+      .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label,
+      [data-testid="stSidebar"] p, [data-testid="stSidebar"] label {{ color: {text}; }}
+      .stSelectbox div[role="group"], .stSelectbox input[role="combobox"],
+      .stSelectbox button[aria-label="Open"], button[kind="secondary"] {{
+        background: {control_bg}; color: {text}; border-color: {border};
+      }}
+      .stApp code {{ background: {control_bg}; color: {text}; }}
+    </style>
+    """, unsafe_allow_html=True)
+    _, theme_control = st.columns([4, 1])
+    with theme_control:
+        if st.button("☀️ Light mode" if dark else "🌙 Dark mode", width="stretch"):
+            st.query_params["theme"] = "light" if dark else "dark"
+            st.rerun()
+
     artifacts = load_all_artifacts()
     test_tabular = artifacts["test_tabular"]
 
@@ -293,7 +321,7 @@ def main():
             y=scores,
             mode='lines+markers',
             name='Historical Visits (Observed)',
-            line=dict(color='#0f172a', width=2.5),
+            line=dict(color='#a5b4fc' if dark else '#0f172a', width=2.5),
             marker=dict(
                 size=12 + (attn / attn.max()) * 10 if attn.max() > 0 else 12,
                 color=attn,
@@ -347,7 +375,9 @@ def main():
         fig.update_layout(
             xaxis_title="<b>Elapsed Months from Baseline Visit</b>",
             yaxis_title="<b>MDS-UPDRS Part III Motor Score</b>",
-            template="plotly_white",
+            template="plotly_dark" if dark else "plotly_white",
+            paper_bgcolor=surface,
+            plot_bgcolor=surface,
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
             margin=dict(l=40, r=40, t=40, b=40),
             height=440

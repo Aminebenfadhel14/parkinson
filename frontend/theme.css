@@ -1,0 +1,215 @@
+/* Shared appearance controls for the clinician, login, and patient views. */
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 0 14px; border: 1px solid var(--border-card, #cbd5e1);
+  border-radius: 999px; background: var(--bg-card, #fff); color: var(--text-dark, #0f172a);
+  font: 700 .74rem 'Plus Jakarta Sans', sans-serif; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15,23,42,.06); transition: background .2s, color .2s, border-color .2s;
+}
+.theme-toggle:hover { border-color: #818cf8; }
+.theme-toggle:focus-visible { outline: 3px solid #818cf8; outline-offset: 2px; }
+.theme-toggle-icon { font-size: 1.12rem; line-height: 1; }
+.theme-toggle-floating { position: fixed; top: 18px; right: 20px; z-index: 300; }
+.room-header-actions { display: flex; align-items: center; gap: 12px; }
+
+/* The navigation rail and its cutout are part of the page theme. */
+html[data-theme="light"] body.page-dashboard { --bg-sidebar: #201f30; }
+.page-dashboard .sidebar-dock,
+.page-dashboard .sidebar-logo-badge { background-color: var(--bg-sidebar); }
+.page-dashboard .notch-curve-svg path { fill: var(--bg-app); }
+.page-dashboard .sidebar-logo-badge svg circle { fill: var(--bg-sidebar); }
+html[data-theme="light"] .page-dashboard .sidebar-dock { box-shadow: -10px 0 18px -6px rgba(30,41,59,.18); }
+html[data-theme="light"] .page-dashboard .sidebar-logo-badge { box-shadow: 0 4px 12px rgba(30,41,59,.18); }
+html[data-theme="light"] .page-dashboard .sidebar-logo-badge svg rect { fill: #fff; }
+html[data-theme="light"] .page-dashboard :is(.dock-item, .dock-icon) { color: #a9a6bd; stroke: #a9a6bd; }
+html[data-theme="light"] .page-dashboard .dock-item:hover .dock-icon { color: #fff; stroke: #fff; }
+html[data-theme="dark"] .page-dashboard .sidebar-dock { box-shadow: 0 8px 28px rgba(0,0,0,.28); }
+html[data-theme="dark"] .page-dashboard .sidebar-logo-badge { box-shadow: 0 4px 14px rgba(0,0,0,.26); }
+html[data-theme="dark"] .page-dashboard .sidebar-logo-badge svg rect { fill: #26334d; }
+html[data-theme="dark"] .page-dashboard :is(.dock-item, .dock-icon) { color: #53627b; stroke: #53627b; }
+html[data-theme="dark"] .page-dashboard .dock-item:hover .dock-icon { color: #111827; stroke: #111827; }
+html[data-theme="dark"] .page-dashboard .notch-active-circle { background: #a5b4fc; box-shadow: 0 2px 12px rgba(165,180,252,.3); }
+html[data-theme="dark"] .page-dashboard .notch-active-circle svg { color: #111827; stroke: #111827; }
+@media (max-width: 700px) {
+  .theme-toggle-label { display: none; }
+  .theme-toggle { width: 40px; padding: 0; }
+  .room-header-actions .header-status-badge { display: none; }
+}
+
+/* Clinician workstation */
+html[data-theme="dark"] body.page-dashboard {
+  color-scheme: dark;
+  --bg-app: #0b1020; --bg-card: #151d2f; --bg-sidebar: #f8fafc;
+  --text-dark: #f1f5f9; --text-body: #cbd5e1; --text-muted: #a5b4c8;
+  --text-light: #94a3b8; --primary-purple: #a5b4fc; --border-subtle: #253149;
+  --border-card: #334155; --shadow-card: 0 2px 14px rgba(0,0,0,.15);
+  --shadow-hover: 0 8px 24px rgba(0,0,0,.22);
+  background: var(--bg-app); color: var(--text-dark);
+}
+html[data-theme="dark"] .page-dashboard .main-workspace,
+html[data-theme="dark"] .page-dashboard .app-container { background: var(--bg-app); color: var(--text-dark); }
+html[data-theme="dark"] .page-dashboard :is(
+  .content-card, .dossier-banner-card, .dossier-pillar-card, .dossier-viz-card,
+  .circle-btn, .profile-chip, .modal-dialog, .notif-flyout, .custom-context-menu,
+  .toast-item, .timeline-slot-item, .calendar-timeline-card, .side-info-card,
+  .clinical-input, .clinical-select, .clinical-textarea
+) { background: var(--bg-card); border-color: var(--border-card); color: var(--text-dark); }
+html[data-theme="dark"] .page-dashboard :is(.circle-btn:hover, .profile-chip:hover, .timeline-slot-item:hover, .notif-item:hover, .context-menu-item:hover) { background: #202b42; }
+html[data-theme="dark"] .page-dashboard :is(
+  .dossier-info-col h2, .dossier-meta-tags strong, .dossier-card-title, .dossier-metric-val,
+  .timeline-date-title, .card-title, .notif-item-title, .modal-title-wrap h3,
+  .toast-title, .dossier-visits-card h3, .notif-flyout-header > span
+) { color: var(--text-dark) !important; }
+html[data-theme="dark"] .page-dashboard :is(
+  .dossier-meta-tags, .dossier-contact-row, .dossier-score-label, .dossier-metric-label,
+  .notif-item-desc, .toast-message, .modal-title-wrap p, .dossier-visits-card p
+) { color: var(--text-muted) !important; }
+html[data-theme="dark"] .page-dashboard :is(
+  .dossier-score-badge-box, .pill-filter-group, .pill-tabs, .timeline-slot-item,
+  .clinical-field-group, .notif-flyout-header, .modal-footer
+) { background: #1b263b; border-color: var(--border-card); }
+html[data-theme="dark"] .page-dashboard :is(
+  .dossier-card-header, .dossier-actions-bar, .dossier-metric-row,
+  .timeline-slot-row, .meta-row, .notif-item, .modal-header
+) { border-color: var(--border-card); }
+html[data-theme="dark"] .page-dashboard :is(.medix-btn-secondary, .pill-filter-btn.active) {
+  background: #26334c; color: var(--text-dark); border-color: #43516b;
+}
+html[data-theme="dark"] .page-dashboard :is(.medix-btn-secondary:hover, .pill-filter-btn.active:hover) { background: #34425d; }
+html[data-theme="dark"] .page-dashboard :is(input, select, textarea) {
+  color-scheme: dark;
+}
+html[data-theme="dark"] .page-dashboard :is(input:not([type="checkbox"]):not([type="range"]), select, textarea) {
+  background: #10192b; color: var(--text-dark); border-color: #43516b;
+}
+html[data-theme="dark"] .page-dashboard :is(.medix-table, .medix-table td, .medix-table th) { color: var(--text-body); border-color: var(--border-card); }
+html[data-theme="dark"] .page-dashboard .medix-table th { background: #202b42; color: var(--text-dark); }
+html[data-theme="dark"] .page-dashboard .medix-table tr:hover,
+html[data-theme="dark"] .page-dashboard .patients-data-row:hover { background: #202b42; }
+html[data-theme="dark"] .page-dashboard .patients-data-row.active-row,
+html[data-theme="dark"] .page-dashboard .dossier-visits-card tr.dossier-visit-selected { background: #26345b !important; }
+html[data-theme="dark"] .page-dashboard .dropdown-pill { background: #26334c; border-color: #43516b; color: var(--text-dark); }
+html[data-theme="dark"] .page-dashboard [style*="color: #0f172a"],
+html[data-theme="dark"] .page-dashboard [style*="color:#0f172a"],
+html[data-theme="dark"] .page-dashboard [style*="color: #1e293b"] { color: var(--text-dark) !important; }
+html[data-theme="dark"] .page-dashboard [style*="background: #fff"],
+html[data-theme="dark"] .page-dashboard [style*="background:#fff"],
+html[data-theme="dark"] .page-dashboard [style*="background: #ffffff"] { background: var(--bg-card) !important; }
+html[data-theme="dark"] .page-dashboard .status-pill.success { background: #103c32; color: #7ee9bb; }
+html[data-theme="dark"] .page-dashboard .status-pill.in-progress { background: #2a2c61; color: #c7d2fe; }
+html[data-theme="dark"] .page-dashboard .status-pill.warning { background: #49381a; color: #fcd98a; }
+html[data-theme="dark"] .page-dashboard .status-pill.danger { background: #4d2229; color: #fda4af; }
+
+/* Keep controls and semantic accents legible on dark dashboard surfaces. */
+html[data-theme="dark"] .page-dashboard .event-item {
+  background: #202b42; border-color: #334155;
+}
+html[data-theme="dark"] .page-dashboard .event-time { color: #a5b4c8; }
+html[data-theme="dark"] .page-dashboard .circle-action-btn {
+  background: #151d2f; border-color: #43516b; color: #cbd5e1;
+}
+html[data-theme="dark"] .page-dashboard .circle-action-btn:hover {
+  background: #34425d; color: #fff;
+}
+
+html[data-theme="dark"] .page-dashboard .timeline-slot-item.completed { background: #12352f; border-left-color: #10b981; }
+html[data-theme="dark"] .page-dashboard .timeline-slot-item.in-progress { background: #272957; border-left-color: #6366f1; }
+html[data-theme="dark"] .page-dashboard .timeline-slot-item.telehealth { background: #123b4a; border-left-color: #06b6d4; }
+html[data-theme="dark"] .page-dashboard .timeline-slot-item.scheduled { background: #3e311e; border-left-color: #f59e0b; }
+html[data-theme="dark"] .page-dashboard .timeline-slot-row.completed-check .timeline-slot-item { opacity: 1; }
+html[data-theme="dark"] .page-dashboard .timeline-slot-item:hover { filter: brightness(1.12); }
+html[data-theme="dark"] .page-dashboard .timeline-slot-item .slot-exam-desc,
+html[data-theme="dark"] .page-dashboard .timeline-slot-item .slot-meta-row { color: #cbd5e1; }
+/* Calendar status badges use the same colors as light mode. */
+html[data-theme="dark"] .page-dashboard .timeline-slot-item .status-pill.success { background: #dcfce7; color: #15803d; }
+html[data-theme="dark"] .page-dashboard .timeline-slot-item .status-pill.in-progress { background: #e0e7ff; color: #4338ca; }
+html[data-theme="dark"] .page-dashboard .timeline-slot-item .status-pill.upcoming { background: #cffafe; color: #0e7490; }
+html[data-theme="dark"] .page-dashboard .timeline-slot-item .status-pill.confirmed { background: #f3e8ff; color: #7e22ce; }
+html[data-theme="dark"] .page-dashboard .timeline-slot-item .status-pill.warning { background: #fef3c7; color: #b45309; }
+html[data-theme="dark"] .page-dashboard .timeline-slot-item .status-pill.danger { background: #fee2e2; color: #b91c1c; }
+
+html[data-theme="dark"] .page-dashboard .pill-filter-btn:not(.active) { color: #b7c5d9; }
+html[data-theme="dark"] .page-dashboard .ai-subject-pill,
+html[data-theme="dark"] .page-dashboard #mriActiveSubjectTag {
+  background: #202b42 !important; border-color: #43516b !important; color: #e2e8f0;
+}
+html[data-theme="dark"] .page-dashboard .ai-subject-pill strong,
+html[data-theme="dark"] .page-dashboard #mriActiveSubjectTag strong { color: #f1f5f9; }
+html[data-theme="dark"] .page-dashboard #aiRoutingExplanationBadge {
+  background: #103c32 !important; border-color: #1d6b53 !important; color: #a7f3d0 !important;
+}
+html[data-theme="dark"] .page-dashboard #aiRoutingExplanationBadge #aiRoutedModelReason { color: #cbd5e1 !important; }
+html[data-theme="dark"] .page-dashboard :is(#aiTabModelSelect, #activeModelSelect, #telehealthNotesArea) {
+  background: #10192b !important; border-color: #43516b !important; color: #f1f5f9 !important;
+  color-scheme: dark;
+}
+html[data-theme="dark"] .page-dashboard :is(#aiTabModelSelect, #activeModelSelect) option {
+  background: #151d2f; color: #f1f5f9;
+}
+html[data-theme="dark"] .page-dashboard #telehealthNotesArea::placeholder { color: #94a3b8; }
+html[data-theme="dark"] .page-dashboard .mri-mod-chip {
+  background: #26334c; border-color: #43516b; color: #e2e8f0;
+}
+html[data-theme="dark"] .page-dashboard .mri-mod-chip:hover { background: #34425d; }
+html[data-theme="dark"] .page-dashboard .mri-mod-chip.active {
+  background: #0b1020; border-color: #a5b4fc; color: #fff;
+}
+html[data-theme="dark"] .page-dashboard .ai-model-heading { color: #cbd5e1 !important; }
+html[data-theme="dark"] .page-dashboard .sbr-metric-overall {
+  background: #26334c !important; border: 1px solid #43516b;
+}
+html[data-theme="dark"] .page-dashboard .sbr-metric-overall .sbr-label { color: #f1f5f9; }
+html[data-theme="dark"] .page-dashboard .control-circle-btn:not(.danger):not(.active-blue) {
+  background: #26334c; border-color: #43516b; color: #f1f5f9;
+}
+html[data-theme="dark"] .page-dashboard .control-circle-btn:not(.danger):not(.active-blue):hover {
+  background: #34425d;
+}
+html[data-theme="dark"] .page-dashboard .control-circle-btn.active-blue {
+  background: #27346b; border-color: #818cf8; color: #c7d2fe;
+}
+
+/* Login view: the scan stays visible while the interface gains a lighter surface. */
+html[data-theme="light"] body.page-login {
+  --bg-dark: #e8edf6; --glass-surface: rgba(247,250,255,.91);
+  --text-main: #101828; --text-muted: #475569; --text-dim: #64748b;
+  --neon-cyan: #0369a1; --neon-blue: #2563eb; --glass-border: rgba(59,130,246,.28);
+  background: #e8edf6; color: #101828;
+}
+html[data-theme="light"] .page-login .video-container { background: #f8fbff; }
+html[data-theme="light"] .page-login .bg-video { opacity: .18; }
+html[data-theme="light"] .page-login .glass-card {
+  background: rgba(248,250,255,.94); border-color: #bfdbfe;
+  box-shadow: 0 20px 60px rgba(15,23,42,.2);
+}
+html[data-theme="light"] .page-login :is(.corner-metric, .corner-sub, .corner-tag) { color: #1e293b; }
+html[data-theme="light"] .page-login .corner-action-pill { background: #fff; color: #0f172a; box-shadow: 0 4px 20px rgba(15,23,42,.12); }
+html[data-theme="light"] .page-login :is(.card-title, .tab-btn.active, .role-chip.active) { color: #0f172a; }
+html[data-theme="light"] .page-login .tab-switch { background: #e9eef7; border-color: #cbd5e1; }
+html[data-theme="light"] .page-login .tab-indicator { background: #fff; border-color: #93c5fd; box-shadow: 0 2px 6px rgba(15,23,42,.08); }
+html[data-theme="light"] .page-login .role-chip { background: #fff; border-color: #cbd5e1; color: #334155; }
+html[data-theme="light"] .page-login .role-chip.active { background: #dbeafe; border-color: #60a5fa; color: #1e3a8a; box-shadow: none; }
+html[data-theme="light"] .page-login .glass-input,
+html[data-theme="light"] .page-login .glass-input:focus { background: #fff; border-color: #cbd5e1; color: #0f172a; box-shadow: none; }
+html[data-theme="light"] .page-login .glass-input::placeholder { color: #64748b; }
+html[data-theme="light"] .page-login .submit-btn { background: #2563eb; border-color: #2563eb; color: #fff; box-shadow: 0 4px 14px rgba(37,99,235,.22); }
+html[data-theme="light"] .page-login .demo-chip { background: #fff; border-color: #cbd5e1; }
+html[data-theme="light"] .page-login .checkmark { background: #fff; border-color: #94a3b8; }
+html[data-theme="light"] .page-login :is(.demo-access-panel, .card-footer) { border-color: #dbe4f0; }
+html[data-theme="dark"] .page-login .theme-toggle { background: rgba(15,23,42,.86); color: #f8fafc; border-color: #475569; }
+
+/* Patient consultation room */
+html[data-theme="light"] body.page-room {
+  color-scheme: light;
+  --bg-dark: #f0f4fa; --card-bg: #fff; --text-main: #0f172a; --text-muted: #52637a;
+  background: #f0f4fa; color: #0f172a;
+}
+html[data-theme="light"] .page-room .patient-header,
+html[data-theme="light"] .page-room .side-info-card {
+  background: #fff; border-color: #dbe4f0; color: #0f172a;
+}
+html[data-theme="light"] .page-room :is(.info-card-header h2, .meta-val) { color: #0f172a; }
+html[data-theme="light"] .page-room .standby-title { color: #fff; }
+html[data-theme="light"] .page-room .standby-sub { color: #cbd5e1; }
+html[data-theme="light"] .page-room .instruction-box { background: #eef2ff; color: #3730a3; }
+html[data-theme="dark"] .page-room .theme-toggle { background: #1e293b; color: #f8fafc; border-color: #475569; }

@@ -11,12 +11,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   
   <!-- Chart.js for pixel-perfect patient trajectory chart -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="vendor/chart.umd.js"></script>
 
   <link rel="stylesheet" href="dashboard.css">
   <link rel="stylesheet" href="tabs.css">
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
 </head>
-<body>
+<body class="page-dashboard">
 
   <!-- Main App Shell -->
   <div class="app-container">
@@ -84,6 +86,17 @@
             <path d="M4 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path>
             <line x1="18" y1="8" x2="21" y2="8"></line>
             <line x1="18" y1="12" x2="21" y2="12"></line>
+          </svg>
+        </button>
+
+        <!-- 3b. Patient Comprehensive Medical Dossier (EHR) -->
+        <button class="dock-item" data-tab="patient-dossier" id="dockItemDossier" title="Patient Medical Record (EHR)">
+          <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            <path d="M9 12h6"></path>
+            <path d="M9 16h6"></path>
+            <circle cx="12" cy="8" r="1"></circle>
           </svg>
         </button>
 
@@ -177,6 +190,9 @@
 
         <!-- Header Actions & Doctor Profile -->
         <div class="header-right">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch appearance">
+            <span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">Dark mode</span>
+          </button>
           
           <!-- Settings Icon Button -->
           <button class="circle-btn" id="topbarSettingsBtn" title="Dashboard Settings" onclick="switchTab('settings')">
@@ -1065,7 +1081,7 @@
                   <td><span class="status-pill success">SAA+ / SBR 0.82</span></td>
                   <td>Tremor Dominant</td>
                   <td>
-                    <button class="medix-btn medix-btn-secondary" style="padding: 3px 8px; font-size: 0.68rem;" onclick="loadPatientToPrediction('3203')">Run AI ➔</button>
+                    <button type="button" class="medix-btn medix-btn-primary" style="padding: 3px 8px; font-size: 0.68rem; background: #6366f1; margin-right: 4px;" onclick="openPatientDossier('3203')">Dossier ➔</button><button type="button" class="medix-btn medix-btn-secondary" style="padding: 3px 8px; font-size: 0.68rem;" onclick="loadPatientToPrediction('3203')">AI</button>
                   </td>
                 </tr>
 
@@ -1086,7 +1102,7 @@
                   <td><span class="status-pill in-progress">SAA+ / SBR 0.75</span></td>
                   <td>Rigid-Bradykinetic</td>
                   <td>
-                    <button class="medix-btn medix-btn-secondary" style="padding: 3px 8px; font-size: 0.68rem;" onclick="loadPatientToPrediction('4057')">Run AI ➔</button>
+                    <button type="button" class="medix-btn medix-btn-primary" style="padding: 3px 8px; font-size: 0.68rem; background: #6366f1; margin-right: 4px;" onclick="openPatientDossier('4057')">Dossier ➔</button><button type="button" class="medix-btn medix-btn-secondary" style="padding: 3px 8px; font-size: 0.68rem;" onclick="loadPatientToPrediction('4057')">AI</button>
                   </td>
                 </tr>
 
@@ -1107,7 +1123,7 @@
                   <td><span class="status-pill success">SAA+ / SBR 0.92</span></td>
                   <td>Early Tremor</td>
                   <td>
-                    <button class="medix-btn medix-btn-secondary" style="padding: 3px 8px; font-size: 0.68rem;" onclick="loadPatientToPrediction('3054')">Run AI ➔</button>
+                    <button type="button" class="medix-btn medix-btn-primary" style="padding: 3px 8px; font-size: 0.68rem; background: #6366f1; margin-right: 4px;" onclick="openPatientDossier('3054')">Dossier ➔</button><button type="button" class="medix-btn medix-btn-secondary" style="padding: 3px 8px; font-size: 0.68rem;" onclick="loadPatientToPrediction('3054')">AI</button>
                   </td>
                 </tr>
 
@@ -1128,7 +1144,7 @@
                   <td><span class="status-pill in-progress">SAA+ / SBR 0.79</span></td>
                   <td>Early Motor</td>
                   <td>
-                    <button class="medix-btn medix-btn-secondary" style="padding: 3px 8px; font-size: 0.68rem;" onclick="loadPatientToPrediction('3001')">Run AI ➔</button>
+                    <button type="button" class="medix-btn medix-btn-primary" style="padding: 3px 8px; font-size: 0.68rem; background: #6366f1; margin-right: 4px;" onclick="openPatientDossier('3001')">Dossier ➔</button><button type="button" class="medix-btn medix-btn-secondary" style="padding: 3px 8px; font-size: 0.68rem;" onclick="loadPatientToPrediction('3001')">AI</button>
                   </td>
                 </tr>
 
@@ -1149,7 +1165,7 @@
                   <td><span class="status-pill danger">SAA+ / SBR 0.57</span></td>
                   <td>PIGD (Postural Instability)</td>
                   <td>
-                    <button class="medix-btn medix-btn-secondary" style="padding: 3px 8px; font-size: 0.68rem;" onclick="loadPatientToPrediction('3002')">Run AI ➔</button>
+                    <button type="button" class="medix-btn medix-btn-primary" style="padding: 3px 8px; font-size: 0.68rem; background: #6366f1; margin-right: 4px;" onclick="openPatientDossier('3002')">Dossier ➔</button><button type="button" class="medix-btn medix-btn-secondary" style="padding: 3px 8px; font-size: 0.68rem;" onclick="loadPatientToPrediction('3002')">AI</button>
                   </td>
                 </tr>
 
@@ -1170,7 +1186,7 @@
                   <td><span class="status-pill confirmed">LRRK2+ / G2019S</span></td>
                   <td>Monogenic Risk</td>
                   <td>
-                    <button class="medix-btn medix-btn-secondary" style="padding: 3px 8px; font-size: 0.68rem;" onclick="loadPatientToPrediction('4110')">Run AI ➔</button>
+                    <button type="button" class="medix-btn medix-btn-primary" style="padding: 3px 8px; font-size: 0.68rem; background: #6366f1; margin-right: 4px;" onclick="openPatientDossier('4110')">Dossier ➔</button><button type="button" class="medix-btn medix-btn-secondary" style="padding: 3px 8px; font-size: 0.68rem;" onclick="loadPatientToPrediction('4110')">AI</button>
                   </td>
                 </tr>
               </tbody>
@@ -1179,6 +1195,340 @@
         </div>
 
       </div> <!-- /#panel-patients -->
+
+
+      <!-- ========================================================
+           TAB PANEL 3b: COMPREHENSIVE PATIENT MEDICAL DOSSIER (EHR)
+           ======================================================== -->
+      <div class="tab-panel" id="panel-patient-dossier">
+
+        <!-- Header Row -->
+        <div class="panel-header-row">
+          <div class="panel-header-text">
+            <h1 class="panel-title" style="display: flex; align-items: center; gap: 12px;">
+              <span>Patient Medical Dossier</span>
+              <span class="status-pill success" id="dossierActiveBadge">PPMI Verified Cohort</span>
+            </h1>
+            <p class="panel-sub">Complete clinical phenotype, motor examination, biofluid proteomics, and neuroimaging quantification</p>
+          </div>
+          <div class="panel-actions-group">
+            <button class="medix-btn medix-btn-secondary" onclick="switchTab('patients')">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+              <span>Back to Cohort</span>
+            </button>
+            <button class="medix-btn medix-btn-secondary" onclick="runAiForCurrentPatient()">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24A2.5 2.5 0 0 1 9.5 2Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24A2.5 2.5 0 0 0 14.5 2Z"></path></svg>
+              <span>Run AI Prognosis</span>
+            </button>
+            <button class="medix-btn medix-btn-primary" onclick="editCurrentPatientRecord()" style="background: #6366f1;">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              <span>Edit / Update Clinical Record</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. Patient Dossier Master Banner -->
+        <div class="dossier-banner-card">
+          <div class="dossier-banner-main">
+            <div class="dossier-patient-profile">
+              <div class="dossier-avatar-wrap">
+                <img class="dossier-avatar-img" id="dossierAvatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80" alt="Patient Avatar">
+                <div class="dossier-avatar-badge" title="Active Verified Subject"></div>
+              </div>
+              <div class="dossier-info-col">
+                <h2>
+                  <span id="dossierPatientName">Arthur Pendelton</span>
+                  <span class="patient-id-tag" id="dossierPatientId" style="font-size: 0.72rem; padding: 2px 8px;">PPMI-3203</span>
+                </h2>
+                <div class="dossier-meta-tags">
+                  <span>Age: <strong id="dossierPatientAge">56.7 yrs</strong></span> •
+                  <span>Gender: <strong id="dossierPatientGender">Male</strong></span> •
+                  <span>Onset: <strong id="dossierOnset">54.2 yrs (Rest Tremor)</strong></span> •
+                  <span>Subtype: <strong id="dossierSubtype">Tremor Dominant</strong></span> •
+                  <span>Stage: <span class="status-pill success" id="dossierStageBadge" style="font-size: 0.68rem;">Stage I</span></span>
+                </div>
+                <div class="dossier-contact-row">
+                  <span><i style="color:#6366f1;">✉</i> <span id="dossierPatientEmail">arthur.pendelton@ppmi-cohort.org</span></span>
+                  <span><i style="color:#6366f1;">📞</i> <span id="dossierPatientPhone">+1 (555) 382-9104</span></span>
+                  <span><i style="color:#6366f1;">📍</i> <span id="dossierPatientAddress">742 Evergreen Terrace, Springfield, OR</span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Score Highlight Box -->
+            <div class="dossier-score-badge-box">
+              <div class="dossier-score-item">
+                <span class="dossier-score-label">Baseline UPDRS-III</span>
+                <span class="dossier-score-val" style="color: #6366f1;"><span id="dossierUpdrsScore">19.0</span> <small style="font-size: 0.85rem; color: #94a3b8;">/ 132</small></span>
+              </div>
+              <div style="width: 1px; height: 38px; background: #e2e8f0;"></div>
+              <div class="dossier-score-item">
+                <span class="dossier-score-label">Observed 12m visit</span>
+                <span class="dossier-score-val" style="color: #10b981;"><span id="dossier12mProj">22.0</span> <small style="font-size: 0.85rem; color: #10b981;">pts</small></span>
+              </div>
+              <div style="width: 1px; height: 38px; background: #e2e8f0;"></div>
+              <div class="dossier-score-item">
+                <span class="dossier-score-label">Rapid Progression Risk</span>
+                <span class="status-pill success" id="dossierRiskBadge" style="font-size: 0.72rem; margin-top: 4px;">Low Risk (Δ &lt; 3.5)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Buttons in Banner -->
+          <div class="dossier-actions-bar">
+            <div class="dossier-actions-left">
+              <button class="medix-btn medix-btn-secondary" onclick="editCurrentPatientRecord()">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                <span>Edit Clinical Data Entry</span>
+              </button>
+              <button class="medix-btn medix-btn-secondary" onclick="viewMriForCurrentPatient()">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><line x1="12" y1="2" x2="12" y2="4"></line></svg>
+                <span>Inspect 3D MRI & DaTSCAN</span>
+              </button>
+              <button class="medix-btn medix-btn-secondary" onclick="telehealthForCurrentPatient()">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 10l5-3v10l-5-3v-4z"></path><rect x="3" y="6" width="12" height="12" rx="3"></rect></svg>
+                <span>Launch Tele-Neurology</span>
+              </button>
+            </div>
+            <div style="font-size: 0.75rem; color: #94a3b8;">
+              <span>Protocol: PPMI-001 Observational Longitudinal Benchmark</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive overview. The charts use the same patient registry as the detail cards. -->
+        <div class="dossier-visual-grid">
+          <section class="dossier-viz-card dossier-trajectory-card" aria-labelledby="dossierTrendTitle">
+            <div class="dossier-viz-heading">
+              <div>
+                <span class="dossier-eyebrow">LONGITUDINAL VIEW</span>
+                <h3 id="dossierTrendTitle">How motor health changes over time</h3>
+                <p>Observed clinical visits. Hover over a point for the recorded value.</p>
+              </div>
+              <div class="dossier-chart-switch" role="group" aria-label="Trajectory measure">
+                <button type="button" class="active" data-dossier-measure="score" aria-pressed="true">UPDRS-III</button>
+                <button type="button" data-dossier-measure="ledd" aria-pressed="false">LEDD</button>
+              </div>
+            </div>
+            <div class="dossier-chart-wrap"><canvas id="dossierTrendChart" role="img" aria-label="Patient visit trend chart"></canvas></div>
+            <p class="dossier-chart-hint">Select a point to highlight its visit in the table below.</p>
+          </section>
+          <section class="dossier-viz-card" aria-labelledby="dossierMotorTitle">
+            <div class="dossier-viz-heading">
+              <div>
+                <span class="dossier-eyebrow">MOTOR PROFILE</span>
+                <h3 id="dossierMotorTitle">Examination breakdown</h3>
+                <p>Share of each subscore's maximum possible value.</p>
+              </div>
+            </div>
+            <div class="dossier-chart-wrap"><canvas id="dossierMotorChart" role="img" aria-label="Motor examination subscore chart"></canvas></div>
+          </section>
+        </div>
+
+        <div class="dossier-section-heading">
+          <div><span class="dossier-eyebrow">CLINICAL DETAIL</span><h3>Four dimensions of this patient</h3></div>
+          <p>Motor, cognition, biofluids, and imaging at a glance</p>
+        </div>
+        <!-- 2. The 4 Multimodal Clinical Pillars (Grid) -->
+        <div class="dossier-pillars-grid">
+
+          <!-- Pillar 1: Motor Examination (MDS-UPDRS Part III) -->
+          <div class="dossier-pillar-card">
+            <div class="dossier-card-header">
+              <div class="dossier-card-title">
+                <span class="status-pill in-progress" style="padding: 3px 8px; font-size: 0.65rem;">Pillar 1</span>
+                <span>Motor Examination (UPDRS-III)</span>
+              </div>
+              <strong style="color: #6366f1; font-size: 1rem;"><span id="dossierUpdrsMotorTotal">19.0</span> / 132</strong>
+            </div>
+            <div class="dossier-metric-list">
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Rest & Action Tremor (Item 3.15–3.18)</span>
+                <span class="dossier-metric-val" id="dossierTremor">4 / 16</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Rigidity (Item 3.3 Neck/Limbs)</span>
+                <span class="dossier-metric-val" id="dossierRigidity">4 / 20</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Finger Taps / Bradykinesia (Item 3.4)</span>
+                <span class="dossier-metric-val" id="dossierTaps">5 / 16</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Postural Stability & Gait (Item 3.10–3.12)</span>
+                <span class="dossier-metric-val" id="dossierPosture">3 / 16</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Speech Modulation (Item 3.1)</span>
+                <span class="dossier-metric-val" id="dossierSpeech">1 / 4 (Mild)</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Facial Expression (Item 3.2)</span>
+                <span class="dossier-metric-val" id="dossierFace">2 / 4 (Slight Hypomimia)</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Levodopa Equivalent Daily Dose (LEDD)</span>
+                <span class="dossier-metric-val" id="dossierLedd" style="color: #6366f1;">450 mg/day</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Schwab & England ADL Score</span>
+                <span class="dossier-metric-val" id="dossierSchwab" style="color: #10b981;">90% (Independent)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pillar 2: Neuropsychological & Cognitive Tests -->
+          <div class="dossier-pillar-card">
+            <div class="dossier-card-header">
+              <div class="dossier-card-title">
+                <span class="status-pill in-progress" style="padding: 3px 8px; font-size: 0.65rem;">Pillar 2</span>
+                <span>Cognitive & Non-Motor Battery</span>
+              </div>
+              <span class="status-pill success" id="dossierCognitiveStatus">Intact Cognition</span>
+            </div>
+            <div class="dossier-metric-list">
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">MoCA Montreal Cognitive Assessment</span>
+                <span class="dossier-metric-val" style="color: #10b981;"><span id="dossierMoca">29</span> / 30 (Normal ≥26)</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">UPSIT Odor Identification Test</span>
+                <span class="dossier-metric-val"><span id="dossierUpsit">18</span> / 40 (Moderate Hyposmia)</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Epworth Sleepiness Scale (ESS)</span>
+                <span class="dossier-metric-val"><span id="dossierEss">7</span> / 24 (Normal ≤10)</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">REM Sleep Behavior Disorder (RBD)</span>
+                <span class="dossier-metric-val"><span id="dossierRbd">4</span> / 13 (Subclinical)</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Geriatric Depression Scale (GDS-15)</span>
+                <span class="dossier-metric-val"><span id="dossierGds">2</span> / 15 (No Depression)</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Autonomic Dysfunction (SCOPA-AUT)</span>
+                <span class="dossier-metric-val"><span id="dossierScopa">11</span> / 69 (Mild)</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Genetic Susceptibility Panel</span>
+                <span class="dossier-metric-val" id="dossierGenetics">Negative (Idiopathic PD)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pillar 3: Biofluid Proteomics & CSF Labs -->
+          <div class="dossier-pillar-card">
+            <div class="dossier-card-header">
+              <div class="dossier-card-title">
+                <span class="status-pill in-progress" style="padding: 3px 8px; font-size: 0.65rem;">Pillar 3</span>
+                <span>Biofluid Proteomics (CSF & Blood)</span>
+              </div>
+              <span class="status-pill success" id="dossierSaaPill">SAA Synuclein (+)</span>
+            </div>
+            <div class="dossier-metric-list">
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">CSF α-Synuclein SAA (Seed Assay)</span>
+                <span class="status-pill success" id="dossierSaa">Positive (Lewy Pathology)</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Serum Neurofilament Light (NfL)</span>
+                <span class="dossier-metric-val" style="color: #6366f1;"><span id="dossierNfl">14.2</span> pg/mL (Normal &lt;18)</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">CSF Amyloid-Beta (Aβ 1–42)</span>
+                <span class="dossier-metric-val"><span id="dossierAbeta">842.5</span> pg/mL</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">CSF Total Tau (t-tau)</span>
+                <span class="dossier-metric-val"><span id="dossierTtau">185.2</span> pg/mL</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">CSF Phosphorylated Tau (p-tau 181)</span>
+                <span class="dossier-metric-val"><span id="dossierPtau">18.4</span> pg/mL</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">CSF t-tau / Aβ 1-42 Ratio</span>
+                <span class="dossier-metric-val" id="dossierCsfRatio">0.22 (Low AD Comorbidity)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pillar 4: Neuroimaging (DaTSCAN & 3D MRI) -->
+          <div class="dossier-pillar-card">
+            <div class="dossier-card-header">
+              <div class="dossier-card-title">
+                <span class="status-pill in-progress" style="padding: 3px 8px; font-size: 0.65rem;">Pillar 4</span>
+                <span>Neuroimaging (DaTSCAN & 3D MRI)</span>
+              </div>
+              <span class="status-pill warning" id="dossierSbrPill">SBR: 0.82 (Asymmetric)</span>
+            </div>
+            <div class="dossier-metric-list">
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Putamen Striatal SBR (L / R)</span>
+                <span class="dossier-metric-val" id="dossierPutamenSbr">0.72 / 0.75</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Caudate Striatal SBR (L / R)</span>
+                <span class="dossier-metric-val" id="dossierCaudateSbr">0.94 / 0.77</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">Total Mean Striatal Binding Ratio</span>
+                <span class="dossier-metric-val" style="color: #f59e0b;" id="dossierTotalSbr">0.82 (Deficit)</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">DaTSCAN SBR Diagnostic Interpretation</span>
+                <span class="dossier-metric-val" id="dossierSbrInterp" style="font-size: 0.75rem;">Severe Asymmetric Deficit</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">MRI FreeSurfer eTIV (Intracranial)</span>
+                <span class="dossier-metric-val" id="dossierMriEtiv">1,540 cm³</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">MRI Whole Brain Seg Volume</span>
+                <span class="dossier-metric-val" id="dossierMriBrainSeg">1,120 cm³</span>
+              </div>
+              <div class="dossier-metric-row">
+                <span class="dossier-metric-label">MRI Brainstem / Ventricles</span>
+                <span class="dossier-metric-val" id="dossierMriVentricles">22.4 cm³ / 34.2 cm³</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 3. Verified Longitudinal Visit Progression Table -->
+        <div class="content-card dossier-visits-card" style="padding: 24px; margin-bottom: 24px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+            <div>
+              <h3 style="font-size: 1rem; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">Longitudinal Clinical Visit Trajectory & True Outcomes (PPMI Ground Truth)</h3>
+              <p style="font-size: 0.78rem; color: #64748b; margin: 0;">Verified 2-year motor evaluations recorded under standardized hospital movement disorder protocols</p>
+            </div>
+            <span class="status-pill in-progress" style="font-size: 0.72rem;">Zero-Leakage Benchmark Data</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="medix-table">
+              <thead>
+                <tr>
+                  <th>Milestone Visit</th>
+                  <th>Observed UPDRS-III</th>
+                  <th>Trajectory Delta (Δ)</th>
+                  <th>H&amp;Y Stage</th>
+                  <th>Levodopa (LEDD)</th>
+                  <th>Rapid Progression (MCID ≥ 3.5)</th>
+                  <th>Clinical Status</th>
+                </tr>
+              </thead>
+              <tbody id="dossierTrajectoryTableBody">
+                <!-- Dynamically populated by renderPatientDossier -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div> <!-- /#panel-patient-dossier -->
 
       <!-- ========================================================
            TAB PANEL 4: PATIENT CLINICAL DATA & TEST ENTRY
@@ -1204,6 +1554,21 @@
             <button type="button" class="medix-btn medix-btn-secondary" onclick="resetClinicalForm()">
               <span>Clear</span>
             </button>
+          </div>
+        </div>
+
+                <!-- Live Clinical Edit Mode Active Banner -->
+        <div class="clinical-edit-banner" id="clinicalEditModeBanner" style="display: none;">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <div style="width: 36px; height: 36px; border-radius: 50%; background: #6366f1; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">✏️</div>
+            <div>
+              <strong style="font-size: 0.95rem; color: #1e1b4b;">Editing Active Clinical Record: <span id="editingPatientLabel">Arthur Pendelton (PPMI-3203)</span></strong>
+              <p style="margin: 2px 0 0 0; font-size: 0.75rem; color: #4338ca;">You are directly modifying clinical motor subscores and fluid biomarker values. Changes will synchronize with the Patient Dossier & AI forecast.</p>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" class="medix-btn medix-btn-secondary" onclick="cancelEditRecord()" style="padding: 6px 14px; font-size: 0.75rem;">Cancel</button>
+            <button type="button" class="medix-btn medix-btn-primary" onclick="saveAndReturnToDossier(event)" style="padding: 6px 16px; font-size: 0.75rem; background: #6366f1;">Save & Return to Dossier ➔</button>
           </div>
         </div>
 
@@ -1487,7 +1852,7 @@
             <p class="panel-sub">Ensemble deep learning forecasts: Longitudinal BiLSTM + Multimodal Attention Transformer ($N=5,426$ PPMI Cohort)</p>
           </div>
           <div class="panel-actions-group">
-            <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 4px 12px; border-radius: 20px; font-size: 0.74rem;">
+            <div class="ai-subject-pill" style="display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 4px 12px; border-radius: 20px; font-size: 0.74rem;">
               <span style="color: #64748b;">Active Subject:</span>
               <strong id="aiActivePatientTag">Helena Rostova (PID-84920)</strong>
             </div>
@@ -1511,11 +1876,11 @@
         </div>
 
         <!-- AI Model Routing & Selection Banner -->
-        <div class="content-card" style="padding: 12px 18px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: #ffffff; border: 1px solid #e2e8f0;">
+        <div class="content-card ai-model-routing-banner" style="padding: 12px 18px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: #ffffff; border: 1px solid #e2e8f0;">
           <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 6px;">
               <span class="live-dot-pulse" style="background: #10b981; width: 8px; height: 8px; border-radius: 50%;"></span>
-              <span style="font-size: 0.72rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.5px;">ACTIVE PROGNOSTIC MODEL:</span>
+              <span class="ai-model-heading" style="font-size: 0.72rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.5px;">ACTIVE PROGNOSTIC MODEL:</span>
             </div>
             <select id="aiTabModelSelect" class="clinical-select" style="font-size: 0.78rem; font-weight: 700; padding: 6px 12px; border-radius: 8px; max-width: 520px; background: #f8fafc;" onchange="handleModelChange(this.value)">
               <option value="auto" selected>⚡ Adaptive Auto-Router (Recommended — Auto-Detects Patient Data)</option>
@@ -1974,7 +2339,7 @@
                 <span class="sbr-val" style="color: #f59e0b;"><span id="sbrRightCaudate">0.77</span> <small style="font-weight: 500; color: #94a3b8;">(Norm: &gt;2.40)</small></span>
               </div>
 
-              <div class="sbr-metric-row" style="background: #f8fafc; padding: 10px; border-radius: 8px; margin-top: 6px;">
+              <div class="sbr-metric-row sbr-metric-overall" style="background: #f8fafc; padding: 10px; border-radius: 8px; margin-top: 6px;">
                 <span class="sbr-label" style="font-weight: 700;">Overall Striatal Binding:</span>
                 <strong style="color: #ef4444; font-family: var(--font-mono);"><span id="sbrTotal">0.82 (Severe Deficit)</span></strong>
               </div>

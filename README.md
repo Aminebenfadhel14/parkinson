@@ -1,7 +1,7 @@
 # Multimodal Longitudinal Modeling of Parkinson's Disease Progression
 
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Rights reserved](https://img.shields.io/badge/Rights-reserved-lightgrey)](LICENSE)
 [![Cohort: PPMI](https://img.shields.io/badge/Dataset-PPMI%20Multimodal-orange.svg)](https://www.ppmi-info.org/)
 [![Status: Phase 3 Active](https://img.shields.io/badge/Status-Phase%203%20Benchmarking-brightgreen.svg)]()
 
@@ -152,3 +152,7 @@ type report\benchmark_results.csv  # (Windows) or cat report/benchmark_results.c
 1. **Dentamaro et al. (2024):** Deep learning on longitudinal clinical datasets for Parkinson's disease progression.
 2. **Junaid et al. (2025):** Multimodal fusion of neuroimaging and biomarkers in neurodegeneration.
 3. **PPMI Consortium:** *The Parkinson Progression Marker Initiative (PPMI).* Progress in Neurobiology, 2011.
+
+## Copyright and permissions
+
+Copyright © 2026 Khalil Ayeb. All rights reserved for my original contributions. [Request written permission](https://github.com/ayebkalil/parkinson/issues/new) before reusing my work unless an existing license or applicable law permits it. Earlier MIT grants remain valid for the material they cover. See the [copyright notice](LICENSE).

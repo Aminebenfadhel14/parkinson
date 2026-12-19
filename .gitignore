@@ -23,3 +23,5 @@ scratch/
 shot_*.png
 scratch_frame_*.jpg
 
+
+data/processed/

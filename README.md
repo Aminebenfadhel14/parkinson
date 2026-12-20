@@ -119,11 +119,35 @@ parkinson/
 
 ---
 
+## Run the HTML application (no Streamlit required)
+
+1. Install Python 3.12 and the dependencies in `requirements.txt` into `venv`.
+2. Place the authorized PPMI processed files in `data/processed/` and the saved checkpoints in `models/`.
+3. On Windows, double-click `start_local.bat`. Alternatively run `venv\Scripts\python.exe run_frontend.py`.
+4. Open **http://localhost:8085/dashboard.html** and choose **AI Predictions**.
+
+The same Python server serves the HTML/CSS/JavaScript interface and the JSON API:
+
+- `GET /api/health`: server identity and health.
+- `GET /api/models`: supported saved models.
+- `GET /api/patients`: locally available test-cohort patients.
+- `POST /api/predict`: JSON body `{"patno": <available patient ID>, "model": "auto"}`.
+
+The AI tab runs the saved checkpoints at 12- and 24-month horizons and exports the actual prediction as JSON. No training is run. Unknown patients/models and unavailable data return errors instead of simulated results. BiLSTM preprocessing comes from its checkpoint; fusion preprocessing follows the original training scripts. The scaled current-score anchor is preserved to match those scripts.
+
+Clinical intake, imaging displays, calendars and telehealth screens are demonstrations. Email/SMS routes record local, in-memory examples and do not send messages. The trained models do not estimate treatment effects or calibrated confidence intervals. Predictions are research outputs, not clinical recommendations.
+
+The historical `app.py` Streamlit dashboard is optional and unused by the default launcher. Its additional dependencies are isolated in `requirements-streamlit.txt`.
+
+For Docker, run `docker compose up --build -d`; the same URL is available. Models and processed data are mounted read-only, not copied into the image. PPMI data remain local and ignored by Git. The default local server binds to `127.0.0.1`; LAN access requires explicitly setting `HOST=0.0.0.0`.
+
+---
+
 ## 🚀 Quickstart Guide
 
 ### 1. Environment Setup
 ```bash
-git clone https://github.com/ayebkalil/parkinson.git
+git clone https://github.com/Aminebenfadhel14/parkinson.git
 cd parkinson
 python -m venv venv
 # On Windows:
@@ -155,4 +179,4 @@ type report\benchmark_results.csv  # (Windows) or cat report/benchmark_results.c
 
 ## Copyright and permissions
 
-Copyright © 2026 Khalil Ayeb. All rights reserved for my original contributions. [Request written permission](https://github.com/ayebkalil/parkinson/issues/new) before reusing my work unless an existing license or applicable law permits it. Earlier MIT grants remain valid for the material they cover. See the [copyright notice](LICENSE).
+See [LICENSE](LICENSE) and [LICENSE-MIT.txt](LICENSE-MIT.txt) for the applicable copyright and license notices.

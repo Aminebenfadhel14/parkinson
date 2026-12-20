@@ -1,30 +1,15 @@
 services:
-  frontend:
-    image: parkinson-frontend:latest
-    build:
-      context: .
-      dockerfile: Dockerfile.frontend
-    container_name: parkinson-frontend
-    ports:
-      - "8085:8085"
-    volumes:
-      - ./frontend:/app/frontend:ro
-      - ./run_frontend.py:/app/run_frontend.py:ro
-    environment:
-      - PORT=8085
-    restart: unless-stopped
-
-  backend:
-    image: parkinson-backend:latest
+  web:
+    image: parkinson-web:latest
     build:
       context: .
       dockerfile: Dockerfile.backend
-    container_name: parkinson-backend
     ports:
-      - "8501:8501"
+      - "127.0.0.1:8085:8085"
     volumes:
-      - ./app.py:/app/app.py:ro
-      - ./src:/app/src:ro
+      - ./models:/app/models:ro
+      - ./data/processed:/app/data/processed:ro
     environment:
-      - PYTHONUNBUFFERED=1
+      - HOST=0.0.0.0
+      - PORT=8085
     restart: unless-stopped

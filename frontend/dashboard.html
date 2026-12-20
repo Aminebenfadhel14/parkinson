@@ -1845,184 +1845,52 @@
            TAB PANEL 5: MULTIMODAL AI PREDICTIONS & PROGNOSTIC ENGINE
            ======================================================== -->
       <div class="tab-panel" id="panel-ai-prediction">
-        
         <div class="panel-header-row">
           <div class="panel-header-text">
-            <h1 class="panel-title">Multimodal AI Prognostic Engine</h1>
-            <p class="panel-sub">Ensemble deep learning forecasts: Longitudinal BiLSTM + Multimodal Attention Transformer ($N=5,426$ PPMI Cohort)</p>
+            <h1 class="panel-title">Multimodal AI Predictions</h1>
+            <p class="panel-sub">Saved research models · Local PPMI test cohort · Forecasts at 12 and 24 months</p>
           </div>
           <div class="panel-actions-group">
-            <div class="ai-subject-pill" style="display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 4px 12px; border-radius: 20px; font-size: 0.74rem;">
-              <span style="color: #64748b;">Active Subject:</span>
-              <strong id="aiActivePatientTag">Helena Rostova (PID-84920)</strong>
-            </div>
-
-            <div class="pill-filter-group" id="aiScenarioGroup">
-              <button class="pill-filter-btn active" data-scenario="standard">Standard Care</button>
-              <button class="pill-filter-btn" data-scenario="levodopa">Early Levodopa Opt.</button>
-              <button class="pill-filter-btn" data-scenario="trial">Candidate Trial Drug</button>
-            </div>
-
-            <button class="medix-btn medix-btn-primary" id="runAiInferenceBtn" onclick="runLiveModelInference()">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-              <span>Run Live Inference</span>
-            </button>
-
-            <button class="medix-btn medix-btn-secondary" onclick="exportAiReport()">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-              <span>Export Report</span>
-            </button>
+            <button class="medix-btn medix-btn-primary" id="runAiInferenceBtn" onclick="runLiveModelInference()" disabled>Run prediction</button>
+            <button class="medix-btn medix-btn-secondary" id="exportLiveAiBtn" onclick="exportAiReport()" disabled>Export prediction JSON</button>
           </div>
         </div>
-
-        <!-- AI Model Routing & Selection Banner -->
-        <div class="content-card ai-model-routing-banner" style="padding: 12px 18px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: #ffffff; border: 1px solid #e2e8f0;">
-          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <span class="live-dot-pulse" style="background: #10b981; width: 8px; height: 8px; border-radius: 50%;"></span>
-              <span class="ai-model-heading" style="font-size: 0.72rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.5px;">ACTIVE PROGNOSTIC MODEL:</span>
-            </div>
-            <select id="aiTabModelSelect" class="clinical-select" style="font-size: 0.78rem; font-weight: 700; padding: 6px 12px; border-radius: 8px; max-width: 520px; background: #f8fafc;" onchange="handleModelChange(this.value)">
-              <option value="auto" selected>⚡ Adaptive Auto-Router (Recommended — Auto-Detects Patient Data)</option>
-              <option value="late_fusion.pt">🏆 Full Multimodal Late Fusion — Longitudinal Visits + Brain Scans (Champion)</option>
-              <option value="model2_bilstm.pt">📈 Longitudinal Trajectory (BiLSTM) — Multiple Patient Visits (No Scan)</option>
-              <option value="model1_xgboost_24m.json">📋 Single-Visit Snapshot (XGBoost) — First-Time / Baseline Patient</option>
-              <option value="model3_imaging_xgboost_24m.json">🧠 Neuroimaging Staging (DaTSCAN & MRI) — Brain Scans Only</option>
-              <option value="cross-attention_transformer.pt">🔬 Cross-Attention Transformer — Research & Multimodal Attention</option>
-              <option value="early_fusion.pt">🔗 Early Feature Fusion — Baseline Multimodal Concatenation</option>
-            </select>
+        <div class="content-card" style="padding:18px;margin-bottom:18px;display:flex;gap:18px;flex-wrap:wrap;align-items:end;">
+          <div style="flex:1;min-width:220px;">
+            <label for="aiCohortPatientSelect">Patient from the local test cohort</label>
+            <select id="aiCohortPatientSelect" class="clinical-select" style="width:100%;margin-top:8px;" disabled><option>Loading cohort…</option></select>
           </div>
-
-          <!-- Dynamic Routing Explanation Badge -->
-          <div id="aiRoutingExplanationBadge" style="display: flex; align-items: center; gap: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 5px 14px; border-radius: 20px; font-size: 0.72rem; color: #166534;">
-            <span style="font-weight: 700;">● Auto-Routed to:</span>
-            <strong id="aiRoutedModelName">Full Multimodal Late Fusion</strong>
-            <span id="aiRoutedModelReason" style="color: #64748b;">(Longitudinal visits + DaTSCAN SBR available)</span>
+          <div style="flex:1;min-width:220px;">
+            <label for="aiTabModelSelect">Prediction model</label>
+            <select id="aiTabModelSelect" class="clinical-select" style="width:100%;margin-top:8px;" onchange="handleModelChange(this.value)" disabled><option value="auto">Loading models…</option></select>
           </div>
         </div>
-
+        <p id="aiApiStatus" role="status" aria-live="polite" style="margin-bottom:14px;">Connecting to the local prediction service…</p>
+        <p id="aiLivePatientTag" style="margin-bottom:14px;"></p>
         <div class="ai-prediction-layout">
-          <!-- Left Column: Forecast Trajectory Chart -->
           <div class="content-card ai-forecast-main-card">
-            <div class="widget-header">
-              <div>
-                <h3 class="widget-title">Longitudinal Motor Trajectory Forecast (48 Months)</h3>
-                <p style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">Forecasted MDS-UPDRS Part III scores with 95% Bayesian Confidence Intervals</p>
-              </div>
-              <div style="display: flex; gap: 12px; font-size: 0.72rem;">
-                <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #6366f1;"></span> Predicted Trajectory</span>
-                <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #f43f5e;"></span> Natural Progression</span>
-              </div>
-            </div>
-
-            <!-- Chart Canvas -->
-            <div class="ai-chart-container">
-              <canvas id="aiProgressionChart"></canvas>
-            </div>
-
-            <!-- Model Telemetry Row -->
-            <div class="ai-model-stats-row">
-              <div class="ai-stat-box">
-                <span class="box-label">MODEL CONFIDENCE</span>
-                <div class="box-val" style="color: #10b981;">94.2%</div>
-              </div>
-              <div class="ai-stat-box">
-                <span class="box-label">CONCORDANCE INDEX</span>
-                <div class="box-val" style="color: #6366f1;">0.884</div>
-              </div>
-              <div class="ai-stat-box">
-                <span class="box-label">AUROC METRIC</span>
-                <div class="box-val" style="color: #0f172a;">0.912</div>
-              </div>
-              <div class="ai-stat-box">
-                <span class="box-label">MEAN RMSE</span>
-                <div class="box-val" style="color: #64748b;">3.12 <small style="font-size: 0.65rem;">pts</small></div>
-              </div>
+            <div class="widget-header"><div><h3 class="widget-title">Observed history and model forecasts</h3><p style="font-size:.76rem;color:var(--text-muted);">MDS-UPDRS Part III · Observed scores and forecasts at +12 / +24 months</p></div></div>
+            <div class="ai-chart-container"><canvas id="aiProgressionChart" role="img" aria-label="Observed motor scores and saved model forecasts at 12 and 24 months"></canvas></div>
+            <div class="ai-model-stats-row" aria-live="polite">
+              <div class="ai-stat-box"><span class="box-label">CURRENT SCORE</span><div class="box-val" id="aiCurrentScore">—</div></div>
+              <div class="ai-stat-box"><span class="box-label">+12 MONTHS</span><div class="box-val" id="aiScore12">—</div></div>
+              <div class="ai-stat-box"><span class="box-label">+24 MONTHS</span><div class="box-val" id="aiScore24">—</div></div>
+              <div class="ai-stat-box"><span class="box-label">OBSERVED VISITS</span><div class="box-val" id="aiVisitCount">—</div></div>
             </div>
           </div>
-
-          <!-- Right Column: Subtype Classification & SHAP Weights -->
-          <div style="display: flex; flex-direction: column; gap: 20px;">
-            
-            <!-- Phenotype Classification -->
-            <div class="content-card" style="padding: 22px;">
-              <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px;">Phenotypic Subtype Probability</h4>
-              <p style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 12px;">XGBoost multi-class motor phenotype classification</p>
-
-              <div class="phenotype-gauge-wrap">
-                <div class="subtype-row highlighted">
-                  <span style="font-weight: 700; color: #4338ca;">Tremor Dominant (TD)</span>
-                  <strong style="color: #6366f1;">71.4%</strong>
-                </div>
-                <div class="subtype-row">
-                  <span style="color: #475569;">Postural Instability / Gait (PIGD)</span>
-                  <strong style="color: #64748b;">21.8%</strong>
-                </div>
-                <div class="subtype-row">
-                  <span style="color: #475569;">Rapid Cognitive-Motor Decline</span>
-                  <strong style="color: #94a3b8;">6.8%</strong>
-                </div>
-              </div>
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <div class="content-card" style="padding:20px;">
+              <h3 class="widget-title">Prediction details</h3>
+              <dl id="aiLiveDetails" style="line-height:1.9;"></dl>
+              <p id="aiLiveExplanation" style="font-size:.8rem;line-height:1.6;"></p>
             </div>
-
-            <!-- Explainable AI (SHAP Modality Weights) -->
-            <div class="content-card shap-card">
-              <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px;">Feature Importance (SHAP Weights)</h4>
-              <p style="font-size: 0.72rem; color: var(--text-muted);">Contribution of multimodal markers to predicted trajectory</p>
-
-              <div class="shap-bars-list">
-                <div class="shap-bar-item">
-                  <div class="shap-bar-header">
-                    <span>Putaminal DaTSCAN SBR Deficit</span>
-                    <strong style="color: #6366f1;">+34%</strong>
-                  </div>
-                  <div class="shap-track"><div class="shap-fill" style="width: 85%;"></div></div>
-                </div>
-
-                <div class="shap-bar-item">
-                  <div class="shap-bar-header">
-                    <span>CSF Alpha-Synuclein SAA Positive</span>
-                    <strong style="color: #6366f1;">+26%</strong>
-                  </div>
-                  <div class="shap-track"><div class="shap-fill" style="width: 65%;"></div></div>
-                </div>
-
-                <div class="shap-bar-item">
-                  <div class="shap-bar-header">
-                    <span>Baseline UPDRS-III Motor Load</span>
-                    <strong style="color: #6366f1;">+18%</strong>
-                  </div>
-                  <div class="shap-track"><div class="shap-fill" style="width: 45%;"></div></div>
-                </div>
-
-                <div class="shap-bar-item">
-                  <div class="shap-bar-header">
-                    <span>Preserved MoCA Cognition (>26)</span>
-                    <strong style="color: #10b981;">-12%</strong>
-                  </div>
-                  <div class="shap-track"><div class="shap-fill" style="width: 30%; background: #10b981;"></div></div>
-                </div>
-
-                <div class="shap-bar-item">
-                  <div class="shap-bar-header">
-                    <span>Serum NfL Level (16.4 pg/mL)</span>
-                    <strong style="color: #6366f1;">+10%</strong>
-                  </div>
-                  <div class="shap-track"><div class="shap-fill" style="width: 25%;"></div></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- AI Clinical Directive Card -->
-            <div class="content-card" style="padding: 20px; background: #f0fdf4; border: 1px solid #dcfce7;">
-              <div style="font-size: 0.7rem; font-weight: 800; color: #15803d; text-transform: uppercase; margin-bottom: 6px;">AI CLINICAL DECISION DIRECTIVE</div>
-              <p style="font-size: 0.74rem; color: #166534; line-height: 1.45;">
-                PPMI Cohort Predictive Consensus: Patient matches the classic Tremor-Dominant / Slow-Motor Progressor phenotype with preserved cognition (MoCA 29/30) and sustained Levodopa efficacy (88.5% response). Maintain current regimen; schedule 6-month repeat DaTSCAN SPECT and motor tracking.
-              </p>
+            <div class="content-card" style="padding:20px;">
+              <h3 class="widget-title">Research interpretation</h3>
+              <p style="font-size:.8rem;line-height:1.6;">These are outputs from the saved project checkpoints, not a treatment recommendation. The checkpoints provide 12- and 24-month forecasts; treatment effects and calibrated confidence intervals are not available.</p>
+              <p style="font-size:.8rem;line-height:1.6;margin-top:10px;">Clinical intake, imaging displays and consultation tools elsewhere in this workspace remain demonstration features. Only this tab uses the local patient dataset for model inference.</p>
             </div>
           </div>
         </div>
-
       </div> <!-- /#panel-ai-prediction -->
 
       <!-- ========================================================
@@ -2404,9 +2272,9 @@
                 </div>
               </div>
               <div>
-                <label class="clinical-label">CONFIDENCE THRESHOLD</label>
-                <input type="range" id="confidenceThresholdSlider" min="70" max="99" value="90" style="width: 100%; accent-color: #6366f1; margin-top: 4px;" oninput="updateConfidenceThreshold(this.value)">
-                <span id="confidenceThresholdVal" style="font-size: 0.72rem; color: #64748b;">Current: 90% Minimum Certainty</span>
+                <label class="clinical-label" for="confidenceThresholdSlider">CONFIDENCE THRESHOLD (UNAVAILABLE)</label>
+                <input type="range" id="confidenceThresholdSlider" min="70" max="99" value="90" style="width: 100%; accent-color: #6366f1; margin-top: 4px;" disabled>
+                <span id="confidenceThresholdVal" style="font-size: 0.72rem; color: #64748b;">These checkpoints do not provide calibrated confidence estimates.</span>
               </div>
               <div>
                 <label class="clinical-label">BAYESIAN UNCERTAINTY SAMPLING</label>
@@ -2858,6 +2726,7 @@
   </div>
 
   <script src="dashboard.js"></script>
+  <script src="inference.js"></script>
 
   <!-- Hidden Doctor Avatar File Input -->
   <input type="file" id="doctorAvatarFileInput" accept="image/*" style="display: none;" onchange="handleDoctorAvatarSelected(this)">

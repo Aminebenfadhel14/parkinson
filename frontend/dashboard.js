@@ -1444,183 +1444,28 @@ function handleClinicalSubmit(e) {
 }
 
 function runAiWithCurrentData() {
-  const name = document.getElementById('entryFullName')?.value || 'PPMI Subject #3203';
-  const score = document.getElementById('calcScoreBig')?.textContent || '19.0';
-  const patientTag = document.getElementById('aiActivePatientTag');
-  if (patientTag) {
-    patientTag.textContent = `${name} • UPDRS-III: ${score} • Custom Evaluation`;
-  }
-  showToast('AI Simulation', `Launching multimodal trajectory prediction for ${name}...`, 'info');
   switchTab('ai-prediction');
+  showToast('Select a cohort record', 'The intake form is a demonstration. Choose an available local patient to run the trained models.', 'info');
 }
 
 // -------------------------------------------------------------
 // Interactive Tab 5: AI Multimodal Prognostics Engine
 // -------------------------------------------------------------
-function loadPatientToPrediction(patnoOrName, score, stage, subtype) {
-  if (PPMI_PATIENT_DB[patnoOrName]) {
-    loadPPMIPatient(patnoOrName, false);
-    const p = PPMI_PATIENT_DB[patnoOrName];
-    const patientTag = document.getElementById('aiActivePatientTag');
-    if (patientTag) {
-      patientTag.textContent = `${p.name} (${p.id}) • H&Y: Stage ${p.stage} • Baseline UPDRS-III: ${p.totalUpdrs}`;
-    }
-  } else {
-    const patientTag = document.getElementById('aiActivePatientTag');
-    if (patientTag) {
-      patientTag.textContent = `${patnoOrName} • H&Y: ${stage || 'Stage II'} • UPDRS: ${score || '24.0'}`;
-    }
-  }
-  initAiProgressionChart('standard');
+function loadPatientToPrediction(patnoOrName) {
   switchTab('ai-prediction');
+  return window.ParkinsonAI?.selectPatient(String(patnoOrName).replace(/^PPMI-/, ''));
 }
 
-function initAiProgressionChart(scenario = 'standard') {
-  const canvas = document.getElementById('aiProgressionChart');
-  if (!canvas) return;
-
-  const p = PPMI_PATIENT_DB[activePpmiPatno] || PPMI_PATIENT_DB['3203'];
-  let predictedData = p.trajectory.standard;
-  let naturalData = p.trajectory.natural;
-  let ciUpper = predictedData.map(v => Math.round((v + 2.8) * 10) / 10);
-  let ciLower = predictedData.map(v => Math.round(Math.max(0, v - 2.8) * 10) / 10);
-
-  if (scenario === 'levodopa') {
-    predictedData = p.trajectory.levodopa;
-    ciUpper = predictedData.map(v => Math.round((v + 2.2) * 10) / 10);
-    ciLower = predictedData.map(v => Math.round(Math.max(0, v - 2.2) * 10) / 10);
-  } else if (scenario === 'trial') {
-    predictedData = p.trajectory.trial;
-    ciUpper = predictedData.map(v => Math.round((v + 1.8) * 10) / 10);
-    ciLower = predictedData.map(v => Math.round(Math.max(0, v - 1.8) * 10) / 10);
-  }
-
-  if (aiProgressionChart) {
-    aiProgressionChart.data.datasets[0].data = predictedData;
-    aiProgressionChart.data.datasets[1].data = naturalData;
-    aiProgressionChart.data.datasets[2].data = ciUpper;
-    aiProgressionChart.data.datasets[3].data = ciLower;
-    aiProgressionChart.update();
-    return;
-  }
-
-  aiProgressionChart = new Chart(canvas, {
-    type: 'line',
-    data: {
-      labels: ['Baseline (0M)', '+12 Months', '+24 Months', '+36 Months', '+48 Months'],
-      datasets: [
-        {
-          label: 'Predicted Active Trajectory',
-          data: predictedData,
-          borderColor: '#6366f1',
-          borderWidth: 3,
-          tension: 0.35,
-          pointRadius: 4,
-          pointBackgroundColor: '#6366f1',
-          fill: false
-        },
-        {
-          label: 'Projected Natural History (Untreated)',
-          data: naturalData,
-          borderColor: '#f43f5e',
-          borderWidth: 2,
-          borderDash: [5, 5],
-          tension: 0.35,
-          pointRadius: 0,
-          fill: false
-        },
-        {
-          label: '95% CI Upper Bound',
-          data: ciUpper,
-          borderColor: 'transparent',
-          backgroundColor: 'rgba(99, 102, 241, 0.12)',
-          pointRadius: 0,
-          fill: '+1'
-        },
-        {
-          label: '95% CI Lower Bound',
-          data: ciLower,
-          borderColor: 'transparent',
-          pointRadius: 0,
-          fill: false
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: '#0f172a',
-          titleFont: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: '700' },
-          bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 11 },
-          padding: 8,
-          cornerRadius: 8
-        }
-      },
-      scales: {
-        x: { grid: { display: false } },
-        y: {
-          min: 10,
-          max: 65,
-          title: { display: true, text: 'MDS-UPDRS Motor Score', font: { size: 10 } },
-          grid: { color: '#f1f5f9' }
-        }
-      }
-    }
-  });
+function initAiProgressionChart() {
+  window.ParkinsonAI?.refreshChart();
 }
 
 function runLiveModelInference() {
-  const p = PPMI_PATIENT_DB[activePpmiPatno] || PPMI_PATIENT_DB['3203'];
-  const route = selectedModelKey === 'auto' ? resolveAdaptiveModel(p) : null;
-  const activeModelName = route ? route.modelName : (MODEL_REGISTRY[selectedModelKey]?.name || selectedModelKey);
-
-  const btn = document.getElementById('runAiInferenceBtn');
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = `<span>Simulating Inference...</span>`;
-  }
-  showToast('Inference Initiated', `Executing ${activeModelName} for ${p.name}...`, 'info');
-
-  setTimeout(() => {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg><span>Run Live Inference</span>`;
-    }
-    initAiProgressionChart('standard');
-    const accuracy = route ? route.accuracy : 'Confidence: 94.8% • AUROC: 0.916 • RMSE: 2.94 pts';
-    showToast('Inference Converged', `Forward pass complete (${activeModelName}). ${accuracy}`, 'success');
-  }, 450);
+  return window.ParkinsonAI?.predict();
 }
 
 function exportAiReport() {
-  const p = PPMI_PATIENT_DB[activePpmiPatno] || PPMI_PATIENT_DB['3203'];
-  const route = selectedModelKey === 'auto' ? resolveAdaptiveModel(p) : null;
-  const activeModelName = route ? `${route.modelName} (Auto-Routed via Adaptive Policy)` : (MODEL_REGISTRY[selectedModelKey]?.name || selectedModelKey);
-  const modelFile = route ? route.resolvedKey : selectedModelKey;
-
-  const report = {
-    institution: 'PPMI Consortium Neurological Center',
-    subject: p,
-    prognosticModel: {
-      friendlyName: activeModelName,
-      fileCheckpoint: modelFile,
-      mode: selectedModelKey === 'auto' ? 'Adaptive Auto-Router' : 'Manual Override',
-      useCase: route ? route.useCase : (MODEL_REGISTRY[selectedModelKey]?.useCase || 'Clinical Evaluation')
-    },
-    metrics: { concordanceIndex: 0.884, auroc: 0.912, rmse: 3.12, confidence: '94.2%' },
-    generatedAt: new Date().toISOString()
-  };
-  const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `ppmi_prognostic_report_${p.id}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('Report Exported', `Prognostic report saved as ppmi_prognostic_report_${p.id}.json`, 'success');
+  window.ParkinsonAI?.exportReport();
 }
 
 // -------------------------------------------------------------
@@ -2251,8 +2096,8 @@ async function dispatchServerEmail() {
     });
     if (res.ok) {
       const data = await res.json();
-      showDeliveryStatusCard('Email Dispatched via Clinical SMTP', `Successfully transmitted to ${email} (Message ID: ${data.messageId || 'SENT'})`);
-      showToast('Email Delivered', `Meeting link dispatched via Clinical SMTP to ${email}`, 'success');
+      showDeliveryStatusCard('Email invitation recorded locally', `Demonstration only: no email was sent to ${email}.`);
+      showToast('Email demonstration', 'Invitation saved in memory; no SMTP service is configured.', 'info');
     } else {
       throw new Error('Server returned ' + res.status);
     }
@@ -2315,8 +2160,8 @@ async function dispatchServerSms() {
     });
     if (res.ok) {
       const data = await res.json();
-      showDeliveryStatusCard('SMS Dispatched via Cellular Gateway', `Successfully transmitted to mobile number ${phone} (Delivery ID: ${data.messageId || 'SENT'})`);
-      showToast('SMS Transmitted', `Cellular SMS invitation dispatched to ${phone}`, 'success');
+      showDeliveryStatusCard('SMS invitation recorded locally', `Demonstration only: no SMS was sent to ${phone}.`);
+      showToast('SMS demonstration', 'Invitation saved in memory; no SMS gateway is configured.', 'info');
     } else {
       throw new Error('Server returned ' + res.status);
     }
@@ -2522,95 +2367,20 @@ const MODEL_REGISTRY = {
   }
 };
 
-function resolveAdaptiveModel(patient) {
-  if (!patient) patient = PPMI_PATIENT_DB[activePpmiPatno] || PPMI_PATIENT_DB['3203'];
-
-  const hasHistory = patient.trajectory && patient.trajectory.standard && patient.trajectory.standard.length > 1;
-  const hasImaging = patient.sbr && patient.sbr.total && parseFloat(patient.sbr.total) > 0;
-
-  if (hasHistory && hasImaging) {
-    return {
-      resolvedKey: 'late_fusion.pt',
-      modelName: 'Full Multimodal Late Fusion',
-      useCase: 'Longitudinal Visits + Brain Scans',
-      reason: `Patient ${patient.id} has both multi-visit history and DaTSCAN SBR (${patient.sbr.total})`,
-      accuracy: 'MAE: 3.99 pts • AUROC: 0.916 • Confidence: 94.8%'
-    };
-  } else if (hasHistory && !hasImaging) {
-    return {
-      resolvedKey: 'model2_bilstm.pt',
-      modelName: 'Longitudinal Trajectory (BiLSTM)',
-      useCase: 'Multiple Visits (No Scan)',
-      reason: 'Visit sequence history available; imaging scan pending acquisition',
-      accuracy: 'MAE: 4.58 pts • Concordance: 0.884 • Confidence: 92.1%'
-    };
-  } else if (!hasHistory && hasImaging) {
-    return {
-      resolvedKey: 'model3_imaging_xgboost_24m.json',
-      modelName: 'Neuroimaging Staging (DaTSCAN & MRI)',
-      useCase: 'Brain Scans Only',
-      reason: 'DaTSCAN SBR available; motor symptom history pending examination',
-      accuracy: 'MAE: 8.50 pts • Striatal Loss Staged'
-    };
-  } else {
-    return {
-      resolvedKey: 'model1_xgboost_24m.json',
-      modelName: 'Single-Visit Snapshot (XGBoost)',
-      useCase: 'First-Time / Baseline Patient',
-      reason: 'First-time intake visit without prior sequence history; evaluated using static clinical trees',
-      accuracy: 'MAE: 4.71 pts • Baseline UPDRS-III Regressor'
-    };
-  }
+function resolveAdaptiveModel() {
+  const result = window.ParkinsonAI?.lastResult;
+  return { resolvedKey: result?.model || 'auto', modelName: result?.model_name || 'Automatic selection on server', reason: 'Uses observed visit count and available imaging', accuracy: 'See saved model results' };
 }
 
 function updateModelStatusUI() {
-  const p = PPMI_PATIENT_DB[activePpmiPatno] || PPMI_PATIENT_DB['3203'];
-  const statusEl = document.getElementById('activeModelStatus');
-  const purposeEl = document.getElementById('activeModelPurposeText');
-  const routingBadge = document.getElementById('aiRoutingExplanationBadge');
-  const routedModelName = document.getElementById('aiRoutedModelName');
-  const routedModelReason = document.getElementById('aiRoutedModelReason');
-
-  // Synchronize both select dropdowns in DOM
-  const selSettings = document.getElementById('activeModelSelect');
-  const selTab5 = document.getElementById('aiTabModelSelect');
-  if (selSettings && selSettings.value !== selectedModelKey) selSettings.value = selectedModelKey;
-  if (selTab5 && selTab5.value !== selectedModelKey) selTab5.value = selectedModelKey;
-
-  if (selectedModelKey === 'auto') {
-    const route = resolveAdaptiveModel(p);
-    if (statusEl) {
-      statusEl.innerHTML = `⚡ Mode: <strong>Adaptive Auto-Router</strong> • Automatically routed to: <strong style="color: #6366f1;">${route.modelName}</strong>`;
-      statusEl.style.color = '#059669';
-    }
-    if (purposeEl) {
-      purposeEl.textContent = `Reason: ${route.reason} • Benchmark: ${route.accuracy}`;
-    }
-    if (routingBadge) {
-      routingBadge.style.display = 'flex';
-      routingBadge.style.background = '#f0fdf4';
-      routingBadge.style.borderColor = '#bbf7d0';
-      routingBadge.style.color = '#166534';
-      if (routedModelName) routedModelName.textContent = route.modelName;
-      if (routedModelReason) routedModelReason.textContent = `(${route.reason})`;
-    }
-  } else {
-    const info = MODEL_REGISTRY[selectedModelKey] || { name: selectedModelKey, purpose: 'Custom Model', useCase: 'Custom' };
-    if (statusEl) {
-      statusEl.innerHTML = `● Manual Override: <strong>${info.name}</strong> • Loaded for all patients`;
-      statusEl.style.color = '#6366f1';
-    }
-    if (purposeEl) {
-      purposeEl.textContent = `Use Case: ${info.useCase} • Purpose: ${info.purpose}`;
-    }
-    if (routingBadge) {
-      routingBadge.style.display = 'flex';
-      routingBadge.style.background = '#eef2ff';
-      routingBadge.style.borderColor = '#c7d2fe';
-      routingBadge.style.color = '#3730a3';
-      if (routedModelName) routedModelName.textContent = info.name;
-      if (routedModelReason) routedModelReason.textContent = '(Manual override enabled)';
-    }
+  const info = MODEL_REGISTRY[selectedModelKey];
+  const status = document.getElementById('activeModelStatus');
+  const purpose = document.getElementById('activeModelPurposeText');
+  if (status) status.textContent = 'Model selection: ' + (info?.name || 'Automatic selection');
+  if (purpose) purpose.textContent = 'Run and inspect saved model outputs in the AI Predictions tab.';
+  for (const id of ['activeModelSelect', 'aiTabModelSelect']) {
+    const control = document.getElementById(id);
+    if (control) control.value = selectedModelKey;
   }
 }
 
@@ -2620,31 +2390,12 @@ function updateModelStatusUI() {
 function handleModelChange(modelKey) {
   selectedModelKey = modelKey;
   localStorage.setItem('medix_active_model_key', modelKey);
-
   updateModelStatusUI();
-
-  const p = PPMI_PATIENT_DB[activePpmiPatno] || PPMI_PATIENT_DB['3203'];
-  const activeName = modelKey === 'auto'
-    ? `Adaptive Auto-Router ➔ ${resolveAdaptiveModel(p).modelName}`
-    : (MODEL_REGISTRY[modelKey]?.name || modelKey);
-
-  showToast('Prognostic Model Updated', `Active model set to: ${activeName}`, 'success');
+  return window.ParkinsonAI?.modelChanged();
 }
 
 function syncPpmiRegistry() {
-  const btn = document.getElementById('syncPpmiBtn');
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = 'Syncing (45%)...';
-    setTimeout(() => {
-      btn.textContent = 'Validating...';
-      setTimeout(() => {
-        btn.disabled = false;
-        btn.textContent = 'Sync Now';
-        showToast('PPMI Registry Synchronized', 'Successfully synced 32,743 longitudinal visits with PPMI LONI repository.', 'success');
-      }, 350);
-    }, 400);
-  }
+  return window.ParkinsonAI?.reload();
 }
 
 function updateConfidenceThreshold(val) {
@@ -3309,9 +3060,7 @@ function saveAndReturnToDossier(e) {
 }
 
 function runAiForCurrentPatient() {
-  switchTab('ai-prediction');
-  const p = PPMI_PATIENT_DB[activePpmiPatno] || PPMI_PATIENT_DB['3203'];
-  showToast('AI Model Loaded', `Trajectory and multimodal gating computed for ${p.name}`, 'info');
+  return loadPatientToPrediction(activePpmiPatno);
 }
 
 function viewMriForCurrentPatient() {

@@ -25,3 +25,6 @@ scratch_frame_*.jpg
 
 
 data/processed/
+
+# Local Python runtime
+.python/

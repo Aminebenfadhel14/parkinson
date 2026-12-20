@@ -1,0 +1,7 @@
+# Preserve binary research artifacts on Windows checkouts and commits.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pt binary
+*.parquet binary

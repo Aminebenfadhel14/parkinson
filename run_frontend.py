@@ -1,9 +1,9 @@
 """
 run_frontend.py
 ---------------
-High-performance local development server for the Parkinson's Frontend.
-Includes full HTTP Range Request (206 Partial Content) support for smooth MP4 video streaming,
-plus real-time WebRTC signaling endpoints and Email/SMS invitation dispatchers.
+Local HTML application and saved-model prediction API.
+Includes HTTP Range support, WebRTC signaling, and demonstration-only
+email/SMS invitation records. No Streamlit server is needed.
 """
 
 import os
@@ -13,10 +13,12 @@ import time
 import socket
 import urllib.parse
 import mimetypes
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+import traceback
 
 FRONTEND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frontend")
 PORT = int(os.environ.get("PORT", 8085))
+HOST = os.environ.get("HOST", "127.0.0.1")
 
 mimetypes.init()
 mimetypes.add_type("video/mp4", ".mp4")
@@ -42,8 +44,8 @@ DISPATCHED_INVITATIONS = [
         "body": "Consultation scheduled with Dr. Liza Vance, MD.",
         "patientId": "PPMI-3203",
         "timestamp": "2026-10-25 09:30:00",
-        "status": "DELIVERED",
-        "gateway": "MEDIX Secure Clinical SMTP Dispatcher"
+        "status": "SIMULATED",
+        "gateway": "Local demonstration (no email sent)"
     }
 ]
 
@@ -60,13 +62,20 @@ def get_local_ip():
 
 
 class RangeHTTPRequestHandler(BaseHTTPRequestHandler):
+    def handle(self):
+        try:
+            super().handle()
+        except ConnectionError:
+            # Navigation and cancelled predictions may close a local socket.
+            pass
+
     def translate_path(self, path):
-        path = path.split("?", 1)[0].split("#", 1)[0]
+        path = urllib.parse.unquote(path.split("?", 1)[0].split("#", 1)[0])
         rel_path = path.lstrip("/")
         if not rel_path or rel_path == "":
             rel_path = "index.html"
         full_path = os.path.normpath(os.path.join(FRONTEND_DIR, rel_path))
-        if not full_path.startswith(FRONTEND_DIR):
+        if os.path.commonpath([FRONTEND_DIR, full_path]) != FRONTEND_DIR:
             return None
         return full_path
 
@@ -81,6 +90,24 @@ class RangeHTTPRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        api_path = urllib.parse.urlsplit(self.path).path
+        if api_path in ("/api/health", "/api/models", "/api/patients", "/api/predict"):
+            if api_path == "/api/health":
+                self.send_json({"status": "ok", "application": "parkinson", "streamlit": False})
+                return
+            if api_path == "/api/predict":
+                self.send_json({"error": "Use POST with a JSON patno and model"}, 405)
+                return
+            try:
+                from src.inference_service import get_service
+                service = get_service()
+                result = {"models": service.catalog()} if api_path == "/api/models" else {"patients": service.patients(), "count": len(service.tabular)}
+                self.send_json(result)
+            except Exception:
+                traceback.print_exc()
+                self.send_json({"error": "Inference unavailable. Check local data/processed, model files and the server log."}, 503)
+            return
+
         # 1. API: Network IP Discovery for mobile meeting links
         if self.path.startswith("/api/network_ip"):
             ip = get_local_ip()
@@ -175,6 +202,32 @@ class RangeHTTPRequestHandler(BaseHTTPRequestHandler):
                 chunk = f.read(64 * 1024)
 
     def do_POST(self):
+        if urllib.parse.urlsplit(self.path).path == "/api/predict":
+            try:
+                if self.headers.get_content_type() != "application/json":
+                    self.send_json({"error": "Content-Type must be application/json"}, 415)
+                    return
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= 4096:
+                    self.send_json({"error": "JSON body must contain between 1 and 4096 bytes"}, 413)
+                    return
+                payload = json.loads(self.rfile.read(length))
+                if not isinstance(payload, dict) or set(payload) - {"patno", "model"}:
+                    raise ValueError("Expected a JSON object containing only patno and model")
+                if not isinstance(payload.get("model", "auto"), str):
+                    raise ValueError("model must be a string")
+                from src.inference_service import get_service
+                result = get_service().predict(payload.get("patno"), payload.get("model", "auto"))
+                self.send_json(result)
+            except KeyError as error:
+                self.send_json({"error": str(error).strip("'")}, 404)
+            except (ValueError, TypeError, UnicodeDecodeError) as error:
+                self.send_json({"error": str(error)}, 400)
+            except Exception:
+                traceback.print_exc()
+                self.send_json({"error": "Prediction unavailable. Check the server log and local artifacts."}, 503)
+            return
+
         # 1. API: WebRTC Signaling Exchange
         if self.path.startswith("/api/signal"):
             try:
@@ -226,8 +279,8 @@ class RangeHTTPRequestHandler(BaseHTTPRequestHandler):
                     "body": content,
                     "patientId": patient_id,
                     "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-                    "status": "DELIVERED",
-                    "gateway": "MEDIX Secure Clinical SMTP Dispatcher"
+                    "status": "SIMULATED",
+                    "gateway": "Local demonstration (no email sent)"
                 }
                 DISPATCHED_INVITATIONS.insert(0, dispatch_record)
                 if len(DISPATCHED_INVITATIONS) > 50:
@@ -235,7 +288,7 @@ class RangeHTTPRequestHandler(BaseHTTPRequestHandler):
 
                 resp = json.dumps({
                     "status": "success",
-                    "deliveryStatus": "DELIVERED",
+                    "deliveryStatus": "SIMULATED",
                     "recipient": recipient,
                     "messageId": dispatch_record["id"],
                     "timestamp": dispatch_record["timestamp"],
@@ -269,8 +322,8 @@ class RangeHTTPRequestHandler(BaseHTTPRequestHandler):
                     "body": message,
                     "patientId": patient_id,
                     "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-                    "status": "DELIVERED",
-                    "gateway": "MEDIX Cellular SMS Telephony Gateway"
+                    "status": "SIMULATED",
+                    "gateway": "Local demonstration (no SMS sent)"
                 }
                 DISPATCHED_INVITATIONS.insert(0, dispatch_record)
                 if len(DISPATCHED_INVITATIONS) > 50:
@@ -278,7 +331,7 @@ class RangeHTTPRequestHandler(BaseHTTPRequestHandler):
 
                 resp = json.dumps({
                     "status": "success",
-                    "deliveryStatus": "DELIVERED",
+                    "deliveryStatus": "SIMULATED",
                     "recipient": phone,
                     "messageId": dispatch_record["id"],
                     "timestamp": dispatch_record["timestamp"],
@@ -300,31 +353,48 @@ class RangeHTTPRequestHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
+    def send_json(self, value, status=200):
+        payload = json.dumps(value, allow_nan=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        try:
+            self.wfile.write(payload)
+        except ConnectionError:
+            pass
 
-def run():
+
+def run(open_browser=False):
     global PORT
     local_ip = get_local_ip()
-    ports_to_try = [PORT, 8085, 8081, 8088, 8090]
+    ports_to_try = [PORT]
     httpd = None
     for p in ports_to_try:
         try:
-            server_address = ("0.0.0.0", p)
-            httpd = HTTPServer(server_address, RangeHTTPRequestHandler)
+            server_address = (HOST, p)
+            httpd = ThreadingHTTPServer(server_address, RangeHTTPRequestHandler)
             PORT = p
             break
-        except Exception:
-            continue
+        except OSError as error:
+            print(f"Cannot start on {HOST}:{p}: {error}", file=sys.stderr)
     if not httpd:
         print("Error: Could not bind to any port.")
-        return
+        raise SystemExit(1)
 
     print(f"\n========================================================")
-    print(f"  [*] MEDIX CLINICAL WORKSPACE & TELEHEALTH SERVER")
+    print(f"  [*] PARKINSON HTML WORKSPACE & PREDICTION API")
     print(f"  Localhost: http://localhost:{PORT}")
     print(f"  Dashboard: http://localhost:{PORT}/dashboard.html")
-    print(f"  Network IP (for mobile patient camera): http://{local_ip}:{PORT}")
+    if HOST == "0.0.0.0":
+        print(f"  Network IP: http://{local_ip}:{PORT}")
     print(f"  Directory: {FRONTEND_DIR}")
     print(f"========================================================\n")
+    if open_browser:
+        import webbrowser
+        webbrowser.open(f"http://localhost:{PORT}/dashboard.html#ai-prediction")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
@@ -333,4 +403,7 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    import argparse
+    parser = argparse.ArgumentParser(description="Parkinson HTML workspace and local model API")
+    parser.add_argument("--open-browser", action="store_true")
+    run(open_browser=parser.parse_args().open_browser)

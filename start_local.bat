@@ -1,17 +1,17 @@
 @echo off
-title Parkinson's AI Project - Local Launcher
-echo ========================================================
-echo   Starting Parkinson's AI Platform (Local Python)...
-echo ========================================================
-
-start /b python run_frontend.py
-start /b streamlit run app.py --server.port 8501 --server.headless true
-
-timeout /t 3 /nobreak >nul
-start http://localhost:8085/dashboard.html
-start http://localhost:8501
-
-echo.
-echo [OK] Platform is running!
-echo Frontend: http://localhost:8085/dashboard.html
-echo AI Backend: http://localhost:8501
+setlocal
+title Parkinson - HTML Workspace and Model API
+cd /d "%~dp0"
+set "PROJECT_PYTHON=%~dp0venv\Scripts\python.exe"
+if not exist "%PROJECT_PYTHON%" (
+    echo [ERROR] Missing project environment: venv\Scripts\python.exe
+    echo Create it and install requirements.txt before starting.
+    pause
+    exit /b 1
+)
+echo Parkinson: http://localhost:8085/dashboard.html
+echo The HTML interface and prediction API run on the same server.
+echo Keep this window open. Press Ctrl+C to stop the application.
+"%PROJECT_PYTHON%" "%~dp0run_frontend.py" --open-browser
+if errorlevel 1 pause
+endlocal

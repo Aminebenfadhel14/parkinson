@@ -1,0 +1,4 @@
+# Optional historical dashboard only; not used by the HTML application.
+-r requirements.txt
+streamlit>=1.30.0
+plotly>=5.18.0

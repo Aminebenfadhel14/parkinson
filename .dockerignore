@@ -10,6 +10,14 @@ __pycache__/
 *.jfif
 *.log
 *.txt
+!requirements.txt
+!requirements-streamlit.txt
+venv/
+.venv/
+.python/
+scratch/
+data/processed/
+models/
 mPower_Access_Validation_Letter_TEKUP.pdf
 model_matrix.html
 Parkinsons_Models_Matrix_Plain_English.*

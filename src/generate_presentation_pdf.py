@@ -193,7 +193,7 @@ def build_slides_pdf():
     story.append(t_cover)
     story.append(Spacer(1, 16))
 
-    meta_info = Paragraph("<b>Author:</b> Kalil Ayeb &nbsp;&nbsp;|&nbsp;&nbsp; <b>Cohort:</b> PPMI (Parkinson's Progression Markers Initiative) &nbsp;&nbsp;|&nbsp;&nbsp; <b>Status:</b> Phase 3 Verified Benchmarks", ParagraphStyle('MetaC', parent=body_text, alignment=1, textColor=colors.HexColor("#64748B")))
+    meta_info = Paragraph("<b>Cohort:</b> PPMI (Parkinson's Progression Markers Initiative) &nbsp;&nbsp;|&nbsp;&nbsp; <b>Status:</b> Phase 3 Verified Benchmarks", ParagraphStyle('MetaC', parent=body_text, alignment=1, textColor=colors.HexColor("#64748B")))
     story.append(meta_info)
 
     story.append(PageBreak())
@@ -692,7 +692,7 @@ def build_slides_pdf():
                 "• <b>Evaluation Harness:</b> Standardized evaluation framework (`src/evaluate.py`) tracking MAE, RMSE, Pearson $r$, $R^2$, and ROC-AUC.<br/>"
                 "• <b>Model 1 (Static XGBoost Snapshot):</b> MAE 4.711 pts (+12m) and 4.971 pts (+24m) on 583 test patients.<br/>"
                 "• <b>Model 2 (Longitudinal BiLSTM Sequence):</b> MAE 4.840 pts (+24m). Outperformed Model 1 over 2 years, successfully answering <b>Research Question 1 (RQ1)</b>.<br/>"
-                "• <b>Full GitHub Synchronization:</b> All code, weights, reports, and datasets live at <code>github.com/ayebkalil/parkinson</code>.",
+                "• <b>Project Artifacts:</b> Code, trained weights, reports, and processed datasets are available in the project directory.",
                 body_text
             ),
             Paragraph(
